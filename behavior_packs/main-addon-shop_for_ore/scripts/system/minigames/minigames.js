@@ -9,7 +9,7 @@
 
 import { isJailed, jailMinutesLeft } from '../security/jail.js';
 import { world, system } from '@minecraft/server';
-import { run, rawTranslateRich, isPending, isBot, findPlayer, tell } from '../../utils.js';
+import { run, rawTranslateRich, isPending, isBot, findPlayer, tell, loc_colors } from '../../utils.js';
 import { teleportToArena, combatSecondsLeft } from '../combat/pvp.js';
 import { showTitle } from '../ui/toast.js';
 import { rollWinDisc } from '../player/discs.js';
@@ -216,7 +216,7 @@ export function startGame(g) {
 	g.def.onStart?.(g);
 	for (const [index, p] of ready.entries()) {
 		g.def.start(p, index, ready.length);
-		showTitle(p, [{ text: '§a' }, { translate: 'title.game.go' }]);
+		showTitle(p, [{ text: loc_colors.green }, { translate: 'title.game.go' }]);
 		run(p, 'playsound note.pling @s ~ ~ ~ 1 2');
 	}
 	tellGame(g, 'chat.game.started', gameName(g), String(g.alive.size));
@@ -237,7 +237,7 @@ export function endGame(g, winner, reason = 'end') {
 		// По играм — для !top pvp / spleef (табло stat_win_<id>, functions/system/setup)
 		run(p, `scoreboard players add @s stat_win_${g.def.id} 1`);
 		run(p, 'playsound random.levelup @s');
-		const reward = [r.money ? `§e+${r.money} §f${COIN}` : '', r.vip_coins ? `§e+${r.vip_coins} §f${VIP_COIN}` : ''].filter(Boolean).join('§7, ');
+		const reward = [r.money ? `${loc_colors.yellow}+${r.money} ${loc_colors.white}${COIN}` : '', r.vip_coins ? `${loc_colors.yellow}+${r.vip_coins} ${loc_colors.white}${VIP_COIN}` : ''].filter(Boolean).join((loc_colors.material_iron + ', '));
 		run(p, `tellraw @a ${rawTranslateRich('chat.game.winner', winner, gameName(g))}`);
 		tell(p, 'chat.game.reward', reward || '—');
 		// Иногда — ещё не найденная пластинка (system/player/discs.js)
@@ -287,7 +287,7 @@ system.runInterval(() => {
 			if (g.count <= 0) { startGame(g); continue; }
 			for (const name of g.players) {
 				const p = findPlayer(name);
-				if (p) { showTitle(p, [{ text: `§e${g.count}` }]); run(p, 'playsound note.hat @s'); }
+				if (p) { showTitle(p, [{ text: `${loc_colors.yellow}${g.count}` }]); run(p, 'playsound note.hat @s'); }
 			}
 			g.count--;
 		} else if (g.phase === 'running') {

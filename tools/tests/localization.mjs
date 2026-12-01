@@ -5,6 +5,23 @@ const repo=new URL('../../',import.meta.url),bp=new URL('behavior_packs/main-add
 const langs=['ru_RU','en_US','uk_UA','es_ES'];
 const parse=s=>new Map(s.replace(/^\uFEFF/,'').split(/\r?\n/).filter(s=>!s.startsWith('#')&&s.includes('=')).map(s=>{const i=s.indexOf('=');return[s.slice(0,i),s.slice(i+1)];}));
 const maps=langs.map(l=>parse(fs.readFileSync(new URL('resource_packs/main-rp-shop_for_ore/texts/'+l+'.lang',repo),'utf8')));
+const colors=fs.readFileSync(new URL('behavior_packs/main-addon-shop_for_ore/scripts/utils.js',repo),'utf8').match(/export const loc_colors = Object\.freeze\(\{([\s\S]*?)\n\}\);/)[1];
+const validColorCodes=new Set([...colors.matchAll(/:\s*"§(.)"/g)].map(([,code])=>code.toLowerCase()));
+const utilsSource=fs.readFileSync(new URL('behavior_packs/main-addon-shop_for_ore/scripts/utils.js',repo),'utf8');
+const paletteStart=utilsSource.indexOf('export const loc_colors = Object.freeze({');
+const paletteEnd=utilsSource.indexOf('\n});',paletteStart)+4;
+const helperStart=utilsSource.indexOf('const LOC_COLOR_BY_CODE',paletteEnd);
+const helperEnd=utilsSource.indexOf(';',utilsSource.indexOf('export const locColor',helperStart))+1;
+const colorApi={};
+vm.runInNewContext(utilsSource.slice(paletteStart,paletteEnd).replace('export const','const')+utilsSource.slice(helperStart,helperEnd).replace('export const','const')+'\nglobalThis.loc_colors=loc_colors;globalThis.locColor=locColor;',colorApi);
+for(const code of validColorCodes)assert.equal(colorApi.locColor(code),'§'+code,'locColor lookup');
+assert.equal(colorApi.locColor('?'),undefined,'locColor rejects unknown code');
+assert.equal(colorApi.locColor('constructor'),undefined,'locColor rejects inherited object keys');
+const rankSource=fs.readFileSync(new URL('behavior_packs/main-addon-shop_for_ore/scripts/system/player/ranks.js',repo),'utf8');
+const rankLine=rankSource.split(/\r?\n/).find(line=>line.startsWith('export const LEVEL_RANK_RE ='));
+const rankApi={loc_colors:colorApi.loc_colors,LEVEL_GLYPH:'\ue153'};
+vm.runInNewContext(rankLine.replace('export const LEVEL_RANK_RE =','globalThis.LEVEL_RANK_RE ='),rankApi);
+for(const [tag,expected] of [['rank:§r12',true],['rank:§r12\ue153',true],['rank:§aVIP',true],['rank:§cVIP',false]])assert.equal(rankApi.LEVEL_RANK_RE.test(tag),expected,tag);
 const styledMenus = /^(menu\.(creators|bank)|admin\.players\.registry)\./;
 for (const dict of maps) {
 	for (const [key, value] of dict) {
@@ -22,16 +39,16 @@ for(let i=0;i<4;i++){
 	for(const [key,value] of maps[i]){
 		assert.deepEqual(identity(value),identity(maps[0].get(key)),langs[i]+': '+key+' placeholders');
 		assert.ok(!value.includes('\t#'),key+' copied a vanilla comment');
-		assert.ok(!/§(?![0-9a-gklmnor])/i.test(value),key+' invalid formatting code');
+		assert.ok([...value.matchAll(/§(.)/g)].every(([,code])=>validColorCodes.has(code.toLowerCase())),key+' invalid formatting code');
 	}
 }
 const load=p=>fs.readFileSync(new URL(p,bp),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/\bexport (?=(?:async )?function|const)/g,'');
 const source=load('scripts/menu/admin/admin_menu.js');
 for(const p of ['scripts/menu/admin/admin_menu.js','scripts/menu/main_menu.js','scripts/menu/achievements_menu.js']){
-	const s=load(p);assert.ok(!/§[0-9a-gr]%[a-z_]/i.test(s),p+' adjacent formatting/translation');
+	const s=load(p);	assert.ok(!/§(?!r)[0-9a-z]%[a-z_]/i.test(s),p+' adjacent formatting/translation');
 	assert.ok(!/\$\{color\(a\)\}%/.test(s),p+' adjacent dynamic color/translation');
 }
-const colorAt=(s,needle)=>{const n=s.indexOf(needle);assert.ok(n>=0,'Missing '+needle);const codes=s.slice(0,n).match(/§[0-9a-gr]/g);return codes?.at(-1)?.slice(1)||'r';};
+const colorAt=(s,needle)=>{const n=s.indexOf(needle);assert.ok(n>=0,'Missing '+needle);const codes=s.slice(0,n).match(/§[0-9a-z]/gi);return codes?.at(-1)?.slice(1).toLowerCase()||'r';};
 for(let l=0;l<4;l++){
 	const tr=s=>s.replace(/%([a-z_][a-z0-9_.]*)/gi,(all,k)=>{assert.ok(maps[l].has(k),'Missing UI key '+k);return maps[l].get(k);});
 	const owner={name:'Owner',role:'owner',hasTag:()=>false};
@@ -39,7 +56,7 @@ for(let l=0;l<4;l++){
 	const target={name:'Target',role:'player',hasTag:t=>tags.has(t)};
 	const scores={lvl:11,money:12345,vip_coins:67890};
 	const ctx={world:{beforeEvents:{itemUse:{subscribe(){}}},getPlayers:()=>[owner,target].values(),scoreboard:{getObjective:()=>({getParticipants:()=>[]})}},
-		getRole:p=>p.role,hasRole:(p,r)=>p.role==='owner',findPlayer:()=>target,isVip:p=>p===target&&tags.has('player:vip'),getScore:(p,k)=>scores[k]||0,getWarns:()=>2,
+		loc_colors:colorApi.loc_colors,getRole:p=>p.role,hasRole:(p,r)=>p.role==='owner',findPlayer:()=>target,isVip:p=>p===target&&tags.has('player:vip'),getScore:(p,k)=>scores[k]||0,getWarns:()=>2,
 		muteMinutesLeft:()=>mute,playtimeText:()=> '987 %menu.common.time.second',isJailed:()=>false,backButton:fn=>({text:'%admin.common.back',run:fn}),
 		showMenu:(p,title,body,items)=>{captured={title:tr(title),body:tr(typeof body==='function'?body():body),items:items.map(x=>({...x,text:tr(x.text)}))};},
 		getBot:()=>bot,getBotName:()=> 'BotName',botState:()=>({sit:false,totem:true,returnOnLoad:false,mode:'idle'}),boostSeconds:()=>0,tell(){}};
@@ -51,7 +68,7 @@ for(let l=0;l<4;l++){
 		assert.equal(colorAt(captured.body,'12345'),'e','ordinary coins');
 		assert.equal(colorAt(captured.body,'\ue152'),'r','ordinary coin glyph');
 		const warningLine=captured.body.split('\n').find(s=>s.startsWith(maps[l].get('admin.players.body.warns')));
-		assert.equal(colorAt(warningLine,'/'),'7','warning slash');
+		assert.equal(colorAt(warningLine,'/'),'i','warning slash');
 		assert.equal(colorAt(warningLine,'3'),'f','warning denominator');
 		if(vip){assert.equal(colorAt(captured.body,'67890'),'g');assert.equal(colorAt(captured.body,'\ue186'),'r');}else assert.ok(!captured.body.includes('67890'));
 		const muteLine=captured.body.split('\n').find(s=>s.startsWith(maps[l].get('admin.players.body.mute')));
@@ -117,4 +134,11 @@ for (const [index, locale] of langs.entries()) {
 	const reward = maps[index].get('ach.item.enchanted_golden_apple');
 	assert.ok(reward, locale + ': enchanted golden apple reward');
 	assert.equal(maps[index].get('item.appleEnchanted.name'), reward, locale + ': apple inventory name');
+}
+
+// Заголовок сообщения «§r <глиф> Раздел §8» …» — без глифа строка выбивается из стиля (настройки, музыка, ошибки)
+for (const lang of ['ru_RU', 'en_US', 'uk_UA', 'es_ES']) {
+	const text = fs.readFileSync(new URL(`../../resource_packs/main-rp-shop_for_ore/texts/${lang}.lang`, import.meta.url), 'utf8');
+	const bare = text.split(/\r?\n/).filter(l => /^chat\.[^=]+=§r (?:§.)+[^»§]{1,24}(?:§r)? §8»/.test(l)).map(l => l.split('=')[0]);
+	assert.deepEqual(bare, [], `${lang}: заголовок без глифа`);
 }

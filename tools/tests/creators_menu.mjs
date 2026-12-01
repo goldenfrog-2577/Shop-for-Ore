@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { withColors } from './helpers/color_palette.mjs';
 
 const root = new URL('../../', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, root), 'utf8');
@@ -14,11 +15,11 @@ const context = {
 	modal: title => ({ title, fields: [], textField(...field) { this.fields.push(field); return this; } }),
 	showModal: (player, modalForm, submit, close) => { form = { ...modalForm, submit, close }; }
 };
-vm.runInNewContext(code, context);
+vm.runInNewContext(code, withColors(context));
 const player = { name: 'Test' };
 const names = ['kapycta1231484', 'NastyaXs00', 'Claude', 'Codex'];
 const urls = [
-	['https://github.com/goldenfrog-2577', 'https://t.me/goldenfrog_2577', '@goldenfrog_2577', 'https://twitter.com/goldenfrog_2577', 'https://www.planetminecraft.com/member/goldenfrog/'],
+	['https://github.com/goldenfrog-2577', 'https://t.me/goldenfrog_2577', '@goldenfrog_2577', 'https://twitter.com/goldenfrog_2577', 'https://youtube.com/@goldenfrog_', 'https://www.planetminecraft.com/member/goldenfrog/'],
 	[],
 	['https://claude.ai/'],
 	['https://openai.com/codex/']
@@ -64,6 +65,6 @@ for (const locale of ['ru_RU', 'en_US', 'uk_UA', 'es_ES']) {
 	const dictionary = read(rp + 'texts/' + locale + '.lang');
 	const labels = Object.fromEntries([...dictionary.matchAll(/^menu\.creators\.link\.(\w+)=§r([\uE000-\uF8FF]) §f[^\r\n]+$/gm)]
 		.map(([, key, glyph]) => [key, glyph.charCodeAt(0)]));
-	assert.deepEqual(labels, { site: 0xe20d, github: 0xe209, telegram: 0xe1bc, discord: 0xe20a, twitter: 0xe20b, planet_minecraft: 0xe20c });
+	assert.deepEqual(labels, { site: 0xe20d, github: 0xe209, telegram: 0xe1bc, discord: 0xe20a, twitter: 0xe20b, youtube: 0xe20d, planet_minecraft: 0xe20c });
 }
 console.log('PASS: creator cards, icons, copyable links and navigation.');

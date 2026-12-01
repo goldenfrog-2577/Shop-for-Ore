@@ -1,4 +1,5 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+import { withColors } from './helpers/color_palette.mjs';
 const bp=new URL('../../behavior_packs/main-addon-shop_for_ore/',import.meta.url);
 const load=p=>fs.readFileSync(new URL(p,bp),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/\bexport (?=(?:async )?function|const)/g,'');
 const event=()=>({handlers:[],subscribe(fn){this.handlers.push(fn);}});
@@ -21,11 +22,11 @@ const admin={world:{beforeEvents:{itemUse:event()},getPlayers:()=>people.values(
  getScore:(p,k)=>p.scores[k]??0,getWarns:()=>2,muteMinutesLeft:()=>0,playtimeText:time.api.playtimeText,findPlayer:n=>people.find(p=>p.name===n),
  showMenu:(p,title,body,items)=>capture={title,body,items},showModal:(p,form)=>capture={title:form.title},modal:title=>({title,dropdown(){return this;}}),backButton:run=>({text:'back',run}),
  boostSeconds:()=>0,getBot:()=>bot,getBotName:()=>bot.name,botState:()=>({mode:'follow',sit:false,totem:true,returnOnLoad:true}),SPAR_LEVELS:[1,2,3,4]};
-vm.runInNewContext(load('scripts/menu/admin/admin_menu.js')+'\nglobalThis.api={serverMenu,moneyPlayers,playerActions,botMenu};',admin);
+vm.runInNewContext(load('scripts/menu/admin/admin_menu.js')+'\nglobalThis.api={serverMenu,moneyPlayers,playerActions,botMenu};',withColors(admin));
 admin.api.moneyPlayers(owner);assert.equal(capture.title,'%admin.players.money.title');
-admin.api.playerActions(owner,alice);assert(capture.body.includes('2§7/§f3§r'));assert(!capture.body.includes('§e/3'));
-admin.api.serverMenu(owner);assert(capture.body.includes('%admin.server.magnets §fAlice§7, §fBob'));
-alice.tags.delete('boost:magnet');bob.tags.delete('boost:magnet');bob.scores.magnet=100;admin.api.serverMenu(owner);assert(capture.body.includes('%admin.server.magnets §f%admin.server.none'));
+admin.api.playerActions(owner,alice);assert(capture.body.replace(/§./g,'').includes('2/3'));assert(!capture.body.includes('§e/3'));
+admin.api.serverMenu(owner);assert(capture.body.replace(/§./g,'').includes('%admin.server.magnets Alice, Bob'));
+alice.tags.delete('boost:magnet');bob.tags.delete('boost:magnet');bob.scores.magnet=100;admin.api.serverMenu(owner);assert(capture.body.replace(/§./g,'').includes('%admin.server.magnets %admin.server.none'));
 admin.api.botMenu(owner);for(const title of ['%admin.bot.button.mode','%admin.bot.button.sit']){const row=capture.items.find(i=>i.text.startsWith(title));assert(row.text.includes('\n§r[ '));assert(row.text.endsWith(' §r]'));}
 
 const events=Object.fromEntries(['tick','entityHurt','playerLeave','playerSpawn','worldLoad'].map(k=>[k,event()])),blocks=new Map(),calls=[];
@@ -35,7 +36,7 @@ const human={name:'Human',id:'human',dimension:dim,typeId:'minecraft:player',loc
 for(const f of ['navigateToEntity','navigateToLocation','stopMoving','stopBreakingBlock','lookAtEntity','setRotation','jump','attackEntity'])sim[f]=(...a)=>calls.push([f,...a]);
 const ai={connectBot(){},system:{runInterval:fn=>events.tick.subscribe(fn)},world:{afterEvents:events,getPlayers:()=>[sim,human].values(),getDynamicProperty(){},setDynamicProperty(){}},Location:class{constructor(x,y,z){Object.assign(this,{x,y,z});}},BlockLocation:class{constructor(x,y,z){Object.assign(this,{x,y,z});}},DynamicPropertiesDefinition:class{},
  getBot:()=>sim,isBot:p=>p===sim,isPending:()=>false,getScore:()=>10,findPlayer:n=>n===human.name?human:undefined,run(){},onBotSpawned(){},onBotRemoved(){},freezePlayer(){},unfreezePlayer(){},showHudLine(){},getGame(){},gameOf(){},leaveGame(){},joinGame:()=>true,teleportToArena(){},isAir:id=>!id||id==='minecraft:air',isSolid:id=>id==='minecraft:stone'};
-vm.runInNewContext(load('scripts/system/bot/bot.js')+'\nglobalThis.api={setBotMode,toggleBot,jumpableObstacle};',ai);
+vm.runInNewContext(load('scripts/system/bot/bot.js')+'\nglobalThis.api={setBotMode,toggleBot,jumpableObstacle};',withColors(ai));
 const tick=n=>{for(let i=0;i<n;i++)for(const fn of events.tick.handlers)fn();},jumps=()=>calls.filter(c=>c[0]==='jump').length;
 ai.api.setBotMode('follow',{target:'Human'});tick(240);assert.equal(jumps(),0,'stuck on a flat floor does not cause jumps');
 blocks.set('1,1,0','minecraft:stone');assert(ai.api.jumpableObstacle(sim,human.location));sim.velocity.z=.2;assert(!ai.api.jumpableObstacle(sim,human.location),'follow the actual movement direction, not a wall beside the path');sim.velocity.z=0;calls.length=0;tick(10);assert(jumps()>0,'one-block obstacle causes a jump');

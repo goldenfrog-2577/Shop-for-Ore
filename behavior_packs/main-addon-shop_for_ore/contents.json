@@ -421,6 +421,9 @@
 			"path" : "loot_tables/achievements/sniper_bow.json"
 		},
 		{
+			"path" : "functions/ui/menu_click.mcfunction"
+		},
+		{
 			"path" : "functions/ui/menu_error.mcfunction"
 		},
 		{

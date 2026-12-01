@@ -1,4 +1,5 @@
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
+import { withColors } from './helpers/color_palette.mjs';
 const bp=new URL('../../behavior_packs/main-addon-shop_for_ore/',import.meta.url);
 const load=p=>fs.readFileSync(new URL(p,bp),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/\bexport (?=(?:async )?function|const)/g,'');
 const mk=(name,role='player',tags=[])=>{const p={name,role,tags:new Set(tags),scores:{money:100,vip_coins:50},getTags:()=>[...p.tags],hasTag:t=>p.tags.has(t),addTag:t=>p.tags.add(t),removeTag:t=>p.tags.delete(t)};return p;};
@@ -7,7 +8,7 @@ const ctx={world:{beforeEvents:{itemUse:{subscribe(){}}},getPlayers:()=>[owner,b
 	showMenu:(p,title,body,items)=>{captured={title,body,items};},showModal(){},modal(){},backButton:fn=>({text:'%admin.common.back',run:fn}),
 	getScore:(p,k)=>p.scores[k]??0,getWarns:()=>2,findPlayer:n=>[owner,a,b,bot].find(p=>p.name===n),isVip:p=>p.hasTag('player:vip'),VIP_TAG:'player:vip',
 	isJailed:()=>false,muteMinutesLeft:()=>15,playtimeText:()=> '1 h',tell(){},getBot:()=>bot};
-vm.runInNewContext(load('scripts/menu/admin/admin_menu.js')+'\nglobalThis.api={orderedPlayers,playerActions};',ctx);
+vm.runInNewContext(load('scripts/menu/admin/admin_menu.js')+'\nglobalThis.api={orderedPlayers,playerActions};',withColors(ctx));
 assert.deepEqual(Array.from(ctx.api.orderedPlayers(owner,[owner,bot,b,a],()=>0),p=>p.name),['Alice','Bob','Bot','Owner']);
 assert.equal(ctx.api.orderedPlayers(owner,[owner,bot,b,a],()=>0.9)[0].name,'Bob');
 ctx.api.playerActions(owner,owner);assert.ok(captured.items.some(i=>i.text==='%admin.players.button.vip_give'),'self VIP');

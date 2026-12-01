@@ -5,11 +5,15 @@ const fixture=JSON.parse(fs.readFileSync(new URL('fixtures/bedrock-1.19.50-death
 const signature=s=>(s.match(/%(?:\d+\$)?[sdif]/g)||[]).sort();
 const colorAt=(s,at)=>{const codes=s.slice(0,at).match(/§[0-9a-gr]/g);return codes?.at(-1)?.slice(1)||'r';};
 assert.equal(Object.keys(fixture.entries).length,57);
+// Новые смерти 1.21+ (булава, обезвоживание, кровать, серный куб) — после sonicBoom.player, в том же стиле
+const NEW={'death.attack.dehydration':['%1$s'],'death.attack.explosion.by.bed':['%1$s'],'death.attack.maceSmash.player':['%1$s','%2$s'],'death.attack.maceSmash.player.item':['%1$s','%2$s','%3$s'],'death.attack.sulfurCube.hot':['%1$s']};
+const order=Object.keys(fixture.entries);order.splice(order.indexOf('death.attack.sonicBoom.player')+1,0,...Object.keys(NEW));
+const expected=Object.fromEntries(order.map(k=>[k,fixture.entries[k]??NEW[k]]));
 for(const l of langs){
  const lines=fs.readFileSync(new URL('resource_packs/main-rp-shop_for_ore/texts/'+l+'.lang',repo),'utf8').split(/\r?\n/).filter(x=>x.startsWith('death.'));
- const entries=new Map(lines.map(s=>{const n=s.indexOf('=');return[s.slice(0,n),s.slice(n+1)];}));assert.equal(lines.length,57,l+' no duplicate death keys');
- assert.deepEqual([...entries.keys()],Object.keys(fixture.entries),l+' exact 1.19.50 keys');
- for(const [key,params]of Object.entries(fixture.entries)){
+ const entries=new Map(lines.map(s=>{const n=s.indexOf('=');return[s.slice(0,n),s.slice(n+1)];}));assert.equal(lines.length,order.length,l+' no duplicate death keys');
+ assert.deepEqual([...entries.keys()],order,l+' exact 1.19.50 keys and new 1.21+ keys');
+ for(const [key,params]of Object.entries(expected)){
   const value=entries.get(key);assert.deepEqual(signature(value),[...params].sort(),l+' '+key+' original placeholders');
   assert.ok(value.startsWith('§r\ue115 '),l+' '+key+' existing untinted icon');
   assert.ok(!value.includes('\t#'));assert.ok(!/[\r\n]/.test(value));assert.ok(!/§(?![0-9a-gklmnor])/i.test(value));
@@ -26,4 +30,4 @@ for(const l of langs){
   if(key==='death.attack.player'||key==='death.attack.player.item')assert.ok(value.includes('§r\ue114 §f%2$s'),'PvP glyph copied and reset');
  }
 }
-console.log('PASS: all 57 Bedrock 1.19.50 death keys in 4 languages, original argument identities, white names/items, red cause and untinted existing glyphs.');
+console.log('PASS: all 57 Bedrock 1.19.50 death keys and 5 new 1.21+ keys in 4 languages, original argument identities, white names/items, red cause and untinted existing glyphs.');

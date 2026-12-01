@@ -45,10 +45,10 @@ for (const l of LANGS) {
 	assert.doesNotMatch(lang[l]['chat.cmd.worldedit.help.header'], /-{5}/, l);
 	for (let i = 1; i < lines; i++) {
 		const row = lang[l][`chat.cmd.worldedit.help.${i}`];
-		assert.match(row, /^§f!worldedit [a-z0-9]+ +§8- §7\S/, `${l} ${i}`);
+		assert.match(row.replace(/§./g, ''), /^!worldedit [a-z0-9]+ +- \S/, `${l} ${i}`);
 		assert.equal(row.split('§8-')[0], lang.en_US[`chat.cmd.worldedit.help.${i}`].split('§8-')[0], `${l} ${i}`);
 	}
-	assert.match(lang[l][`chat.cmd.worldedit.help.${lines}`], /^§7\S/, l);   // владелец: §7, как остальные строки assert.ok(!lang[l][`chat.cmd.worldedit.help.${lines + 1}`], l);
+	assert.match(lang[l][`chat.cmd.worldedit.help.${lines}`], /^§.[^\r\n]+$/, l); assert.ok(!lang[l][`chat.cmd.worldedit.help.${lines + 1}`], l);
 }
 assert.ok(we.includes("tellList(player, { translate: 'chat.cmd.worldedit.help.header' }, lines)"));
 

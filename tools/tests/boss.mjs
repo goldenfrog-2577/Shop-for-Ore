@@ -155,7 +155,9 @@ assert.equal(B.vampireHeal({ phase: Math.max(1, B.phaseOf({ current: 299, max: 5
 	assert.match(load, /recovering = 1;\n\t\tarenaArea\(true\);\n\t\treturn;/);
 	assert.match(src, /tickingarea add 480 -62 -104 575 -20 -12 \$\{ARENA_AREA\}/);
 	// бой: арена загружена весь бой; невидимый босс — не победа, пока арена не загружена
-	assert.match(src, /overworld\(\)\.spawnEntity\(BOSS, \{ x, y, z \}\)/);
+	assert.match(src, /overworld\(\)\.spawnEntity\(BOSS, \{ x, y, z \}, \{ spawnEvent: 'server:spawn_emerging' \}\)/);
+	// Звук выхода — только из анимации (sound_effects.emerge), без второго playsound
+	assert.ok(!src.includes('playsound mob.warden.emerge'));
 	assert.match(src.slice(src.indexOf('function endFight')), /clearArena\(\);\n\tarenaArea\(false\);/);
 	assert.match(src, /if \(!boss\) return arenaLoaded\(\) \? endFight\(fight\.totem \? 'victory' : 'abort'\) : undefined;/);
 	assert.match(load, /if \(!arenaLoaded\(\)\) \{\n\t\trecovering = 1;\n[\s\S]*?if \(\+\+recoverWait % 10 === 0\) arenaArea\(true\);\n\t\treturn;\n\t\}[\s\S]*scoreboard players set boss_state system 0[\s\S]*arenaArea\(false\)/);

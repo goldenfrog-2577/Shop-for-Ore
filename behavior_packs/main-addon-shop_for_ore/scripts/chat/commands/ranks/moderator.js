@@ -13,6 +13,16 @@ import { logAction } from '../../../system/security/staff_log.js';
 
 /** Координата для !tp: число (можно с дробью и минусом) или относительная ~ / ~-3.5. */
 export const isCoord = (a) => /^(~?-?\d+(\.\d+)?|~)$/.test(a);
+// Измерения для !tp x y z <измерение>; end — короткое имя the_end
+export const TP_DIMENSIONS = { overworld: 'overworld', nether: 'nether', the_end: 'the_end', end: 'the_end' };
+/** «!tp A B» — делим аргументы на два ника (ники бывают с пробелами). Нет такой пары — undefined. */
+function splitPlayers(args) {
+	for (let i = 1; i < args.length; i++) {
+		const who = findPlayer(args.slice(0, i).join(' ')), to = findPlayer(args.slice(i).join(' '));
+		if (who && to) return [who, to];
+	}
+	return undefined;
+}
 
 export const MODERATION_COMMANDS = {
 	invis(player, args) {
@@ -43,6 +53,11 @@ export const MODERATION_COMMANDS = {
 			const target = findPlayer(kickTarget);
 			if (!target) {
 				tell(player, 'chat.cmd.error.offline', kickTarget);
+				return;
+			}
+			// Бота не кикнуть командой kick — убрать его можно через меню админа
+			if (target.hasTag('role:bot')) {
+				tell(player, 'chat.cmd.error.bot');
 				return;
 			}
 			// Выгнать можно только игрока с ролью ниже своей (владелец — любого, кроме себя)
@@ -96,11 +111,11 @@ export const MODERATION_COMMANDS = {
 			tell(player, 'chat.cmd.error.offline', args[0]);
 			return;
 		}
-		if (!canPunish(player, target)) return;
 		if (target.hasTag('role:bot')) {
-			tell(player, 'chat.cmd.error.self');
+			tell(player, 'chat.cmd.error.bot');
 			return;
 		}
+		if (!canPunish(player, target)) return;
 		// Перебить срок, назначенный старшей ролью, нельзя
 		if (isJailed(target) && !canLift(player, target, 'jail')) return;
 		// Из мини-игры — сначала выйти (иначе игра ждала бы его до конца)
@@ -304,8 +319,9 @@ export const MODERATION_COMMANDS = {
 	},
 
 	tp(player, args) {
-		// !tp <ник> — ты к игроку (отправить другого игрока к себе — !tphere); !tp <x> <y> <z> — в точку
-		// (числа или ~ / ~5 относительно себя, как у /tp)
+		// !tp <ник> — ты к игроку (отправить другого игрока к себе — !tphere);
+		// !tp <ник> <ник> — первого игрока ко второму;
+		// !tp <x> <y> <z> [overworld|nether|the_end] — в точку, можно в другом измерении (числа или ~ / ~5 относительно себя, как у /tp)
 		if (!args[0]) {
 			tell(player, 'chat.cmd.tp.use');
 			return;
@@ -315,28 +331,48 @@ export const MODERATION_COMMANDS = {
 			tellJailed(player);
 			return;
 		}
-		if (args.length === 3 && args.every(isCoord)) {
+		if ((args.length === 3 || args.length === 4) && args.slice(0, 3).every(isCoord)) {
+			const dimension = args[3] === undefined ? undefined : TP_DIMENSIONS[args[3].toLowerCase()];
+			if (args[3] !== undefined && !dimension) {
+				tell(player, 'chat.cmd.tp.use');
+				return;
+			}
 			if (!canTeleport(player)) return;
-			run(player, `tp @s ${args.join(' ')}`);
-			tell(player, 'chat.cmd.tp.coords', args.join(' '));
+			const coords = args.slice(0, 3).join(' ');
+			run(player, dimension ? `execute in ${dimension} run tp @s ${coords}` : `tp @s ${coords}`);
+			tell(player, 'chat.cmd.tp.coords', dimension ? `${coords} (${dimension})` : coords);
 			return;
 		}
-		if (args.length > 1 && args.some(isCoord) && !findPlayer(args.join(' '))) {
-			tell(player, 'chat.cmd.tp.use');
+		// Ник целиком (в нём бывают пробелы) или «кого куда»: делим аргументы так, чтобы оба ника нашлись
+		const whole = findPlayer(args.join(' '));
+		const pair = whole ? undefined : splitPlayers(args);
+		if (!whole && !pair) {
+			if (args.length > 1 && args.some(isCoord)) tell(player, 'chat.cmd.tp.use');
+			else tell(player, 'chat.cmd.error.offline', args.length > 1 ? args[0] : args.join(' '));
 			return;
 		}
-		const first = findPlayer(args[0]);
-		if (!first) {
-			tell(player, 'chat.cmd.error.offline', args[0]);
+		if (pair) {
+			const [who, to] = pair;
+			if (who.name === to.name) {
+				tell(player, 'chat.cmd.error.self');
+				return;
+			}
+			if (isJailed(who) || who.hasTag('state:frozen')) {
+				tell(player, 'chat.cmd.tp.error.locked', who.name);
+				return;
+			}
+			if (!canTeleport(who, player)) return;
+			run(player, `tp "${who.name}" "${to.name}"`);
+			tell(player, 'chat.cmd.tp.other', who.name, to.name);
 			return;
 		}
-		if (first.name === player.name) {
+		if (whole.name === player.name) {
 			tell(player, 'chat.cmd.error.self');
 			return;
 		}
 		if (!canTeleport(player)) return;
-		run(player, `tp @s "${first.name}"`);
-		tell(player, 'chat.cmd.tp.to', first.name);
+		run(player, `tp @s "${whole.name}"`);
+		tell(player, 'chat.cmd.tp.to', whole.name);
 	},
 
 	tphere(player, args) {

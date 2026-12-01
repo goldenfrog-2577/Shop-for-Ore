@@ -12,7 +12,7 @@ import { adminEnchantMenu } from './admin_enchant.js';
 import { boostSeconds } from '../../system/economy/boosts.js';
 import { world } from '@minecraft/server';
 import { isJailed, tellJailed, jailMinutesLeft } from '../../system/security/jail.js';
-import { isPending, isBot, tell, hasRole, getRole, getScore, getWarns, muteMinutesLeft, run, findPlayer, CHAT_COLORS, isVip, VIP_TAG, MAX_LEVEL } from '../../utils.js';
+import { isPending, isBot, tell, hasRole, getRole, getScore, getWarns, muteMinutesLeft, run, findPlayer, CHAT_COLORS, isVip, VIP_TAG, MAX_LEVEL, loc_colors, locColor } from '../../utils.js';
 import { showMenu, showModal, modal, backButton, confirm, wipeConfirm, WARN_TITLE } from '../common/forms.js';
 import { runChatCommand, setMoney } from '../../chat/commands/commands.js';
 import { sendChatMessage } from '../../chat/chat.js';
@@ -218,11 +218,11 @@ function wipe(player) {
 	showMenu(player, '%admin.wipe.menu.title', '%admin.wipe.menu.body', [
 		{ text: '%admin.wipe.button.full', icon: 'textures/ui/friend_glyph_desaturated', run: () => {
 			const { all, online } = wipeCounts();
-			wipeConfirm(player, `%admin.wipe.body\n\n%admin.wipe.count §e${all}§7 (%admin.wipe.online §e${online}§7)`, () => wipeAll(player), again);
+			wipeConfirm(player, `%admin.wipe.body\n\n%admin.wipe.count ${loc_colors.yellow}${all}${loc_colors.material_iron} (%admin.wipe.online ${loc_colors.yellow}${online}${loc_colors.material_iron})`, () => wipeAll(player), again);
 		} },
 		{ text: '%admin.wipe.button.offline', icon: 'textures/ui/permissions_visitor_hand', run: () => {
 			const { offline, online } = offlineCounts();
-			wipeConfirm(player, `%admin.wipe.offline.body\n\n%admin.wipe.offline.count §e${offline}§7 (%admin.wipe.online §e${online}§7)`, () => resetOffline(player), again);
+			wipeConfirm(player, `%admin.wipe.offline.body\n\n%admin.wipe.offline.count ${loc_colors.yellow}${offline}${loc_colors.material_iron} (%admin.wipe.online ${loc_colors.yellow}${online}${loc_colors.material_iron})`, () => resetOffline(player), again);
 		} },
 		{ text: '%admin.wipe.history.title', icon: 'textures/ui/refresh_light', run: () => confirm(player, WARN_TITLE, '%admin.wipe.history.body', () => clearResetHistory(player), again) },
 		back(() => admin_menu(player))
@@ -245,9 +245,9 @@ export function orderedPlayers(viewer, players = [...world.getPlayers()], random
 const REGISTRY_PAGE_SIZE = 12;
 const PROFILE_TAG_TITLES = {
 	ach: 'achievement', auth: 'auth', boss: 'boss', cosmetic: 'cosmetic', fx: 'fx', music: 'music',
-	player: 'player', rank: 'rank', role: 'role', stat: 'stat', sys: 'system', '': 'other'
+	player: 'player', promo: 'promo', rank: 'rank', role: 'role', stat: 'stat', sys: 'system', '': 'other'
 };
-const profileValue = value => value === undefined ? '§8—' : '§e' + value;
+const profileValue = value => value === undefined ? (loc_colors.dark_gray + '—') : loc_colors.yellow + value;
 const registryTitle = '%admin.players.registry.title';
 
 function registryAllowed(player) {
@@ -270,8 +270,9 @@ function playersMenu(player) {
 function playerRegistryMenu(player, page = 0) {
 	if (!registryAllowed(player)) return;
 	const connected = [...world.getPlayers()];
-	const online = connected.filter(p => !isBot(p)).sort((a, b) =>
-		Number(b.name === player.name) - Number(a.name === player.name) || a.name.localeCompare(b.name));
+	// Бот виден в реестре, только пока он в мире — последним в списке
+	const online = connected.sort((a, b) => Number(b.name === player.name) - Number(a.name === player.name)
+		|| Number(isBot(a)) - Number(isBot(b)) || a.name.localeCompare(b.name));
 	const offline = [...offlineProfiles(new Set(connected.map(p => p.name))).keys()].sort((a, b) => a.localeCompare(b));
 	const records = online.map(p => ({ name: p.name, status: p.name === player.name ? 'self' : 'online' }))
 		.concat(offline.map(name => ({ name, status: 'offline' })));
@@ -279,14 +280,14 @@ function playerRegistryMenu(player, page = 0) {
 	page = Math.min(page, last);
 	const returnToList = () => playerRegistryMenu(player, page);
 	const items = records.slice(page * REGISTRY_PAGE_SIZE, (page + 1) * REGISTRY_PAGE_SIZE).map(({ name, status }) => ({
-		text: '§8' + name + '\n' + (status === 'offline' ? '§c' : '§2') + '■§r %admin.players.registry.status.' + status,
+		text: loc_colors.dark_gray + name + '\n' + (status === 'offline' ? loc_colors.red : loc_colors.dark_green) + ('■' + loc_colors.reset + ' %admin.players.registry.status.') + status,
 		icon: 'textures/server_icons/steve',
 		run: () => playerProfileMenu(player, name, returnToList)
 	}));
 	if (page > 0) items.push({ text: '%admin.players.registry.prev', run: () => playerRegistryMenu(player, page - 1) });
 	if (page < last) items.push({ text: '%admin.players.registry.next', run: () => playerRegistryMenu(player, page + 1) });
 	items.push(back(() => admin_menu(player)));
-	return showMenu(player, registryTitle, '%admin.players.registry.body §f' + (page + 1) + '§7/§f' + (last + 1), items);
+	return showMenu(player, registryTitle, ('%admin.players.registry.body ' + loc_colors.white) + (page + 1) + (loc_colors.material_iron + '/' + loc_colors.white) + (last + 1), items);
 }
 
 function playerProfileMenu(player, name, returnToList = () => playerRegistryMenu(player)) {
@@ -299,25 +300,25 @@ function playerProfileMenu(player, name, returnToList = () => playerRegistryMenu
 	} : identity ? offlineProfile(identity) : { scores: {} };
 	const { scores, vip } = data;
 	const role = live && isBot(live) ? 'role.tag.bot' : data.role ? 'role.' + data.role : undefined;
-	const xp = vip ? '§r\ue128' : scores.xp === undefined ? profileValue(undefined)
-		: profileValue(scores.xp) + (scores.xp_need > 0 ? '§7/' + profileValue(scores.xp_need)
+	const xp = vip ? (loc_colors.reset + '\ue128') : scores.xp === undefined ? profileValue(undefined)
+		: profileValue(scores.xp) + (scores.xp_need > 0 ? (loc_colors.material_iron + '/') + profileValue(scores.xp_need)
 			: scores.xp_need === 0 && scores.lvl >= MAX_LEVEL ? ' %admin.players.registry.xp.max' : '');
 	const status = !live ? 'offline' : live.name === player.name ? 'self' : 'online';
 	const body = [
-		'%admin.players.registry.status_label %admin.players.registry.status.' + status + (status === 'self' ? ' §8· %admin.players.registry.status.online' : ''),
+		'%admin.players.registry.status_label %admin.players.registry.status.' + status + (status === 'self' ? (' ' + loc_colors.dark_gray + '· %admin.players.registry.status.online') : ''),
 		...(!live ? [data.role ? '%admin.players.registry.snapshot' : '%admin.players.registry.snapshot_missing'] : []),
 		'',
 		'%admin.players.body.role ' + (role ? '%' + role : profileValue(undefined)),
-		'%admin.players.body.lvl ' + (vip ? '§aVIP' : profileValue(scores.lvl)) + ' §r\ue153',
-		'%admin.players.registry.xp ' + xp + (vip ? '' : ' §r\ue154'),
-		'%admin.players.registry.money ' + profileValue(scores.money) + ' §r' + COIN_GLYPH,
-		...(vip ? ['%admin.players.body.vip_coins ' + profileValue(scores.vip_coins) + ' §r' + VIP_COIN_GLYPH] : []),
-		'%admin.players.registry.rebirth ' + profileValue(scores.rebirth) + ' §r\ue116',
-		'%admin.players.body.warns ' + (data.warns === undefined ? profileValue(undefined) : '§e' + data.warns + '§7/§e3'),
+		'%admin.players.body.lvl ' + (vip ? (loc_colors.green + 'VIP') : profileValue(scores.lvl)) + (' ' + loc_colors.reset + '\ue153'),
+		'%admin.players.registry.xp ' + xp + (vip ? '' : (' ' + loc_colors.reset + '\ue154')),
+		'%admin.players.registry.money ' + profileValue(scores.money) + (' ' + loc_colors.reset) + COIN_GLYPH,
+		...(vip ? ['%admin.players.body.vip_coins ' + profileValue(scores.vip_coins) + (' ' + loc_colors.reset) + VIP_COIN_GLYPH] : []),
+		'%admin.players.registry.rebirth ' + profileValue(scores.rebirth) + (' ' + loc_colors.reset + '\ue116'),
+		'%admin.players.body.warns ' + (data.warns === undefined ? profileValue(undefined) : loc_colors.yellow + data.warns + (loc_colors.material_iron + '/' + loc_colors.yellow + '3')),
 		'%admin.players.body.playtime ' + (data.seconds === undefined ? profileValue(undefined) : durationText(data.seconds))
 	].join('\n');
 	const openProfile = () => playerProfileMenu(player, name, returnToList);
-	return showMenu(player, '%admin.players.registry.profile §8' + name, body, [
+	return showMenu(player, ('%admin.players.registry.profile ' + loc_colors.dark_gray) + name, body, [
 		{ text: '%admin.players.registry.details', icon: 'textures/items/book_writable', run: () => playerRegistryDetails(player, name, openProfile) },
 		live && { text: '%admin.players.registry.actions', icon: 'textures/server_icons/command_block', run: () => {
 			if (!registryAllowed(player)) return;
@@ -334,43 +335,43 @@ function playerRegistryDetails(player, name, openProfile) {
 	const target = findPlayer(name);
 	const identity = target ? undefined : offlineProfiles(new Set()).get(name);
 	const scores = profileScores(target?.scoreboardIdentity ?? identity);
-	const scoreLine = (label, id, glyph, color = '§e') =>
-		glyph + ' %admin.players.' + label + ' ' + (scores[id] === undefined ? '§8—' : color + scores[id]) + '§r';
+	const scoreLine = (label, id, glyph, color = loc_colors.yellow) =>
+		glyph + ' %admin.players.' + label + ' ' + (scores[id] === undefined ? (loc_colors.dark_gray + '—') : color + scores[id]) + loc_colors.reset;
 	const scoreBlock = [
 		'%admin.players.registry.scores_heading',
 		scoreLine('registry.money', 'money', COIN_GLYPH),
-		scoreLine('body.vip_coins', 'vip_coins', VIP_COIN_GLYPH, '§g'),
+		scoreLine('body.vip_coins', 'vip_coins', VIP_COIN_GLYPH, loc_colors.minecoin_gold),
 		scoreLine('body.lvl', 'lvl', '\ue153'),
 		scoreLine('registry.xp', 'xp', XP_GLYPH),
 		scoreLine('registry.rebirth', 'rebirth', '\ue116')
 	];
-	const title = '%admin.players.registry.details.title §8» ' + name;
+	const title = ('%admin.players.registry.details.title ' + loc_colors.dark_gray + '» ') + name;
 	if (!target) return showMenu(player, title, [
 		'%admin.players.registry.snapshot', '', ...scoreBlock, '', '%admin.players.registry.offline_details'
 	].join('\n'), [back(openProfile)]);
 	const [position, dimension] = profilePosition(target);
 	const dimensionText = ['overworld', 'nether', 'the_end'].includes(dimension)
-		? '%admin.players.registry.dimension.' + dimension : '§f' + dimension;
+		? '%admin.players.registry.dimension.' + dimension : loc_colors.white + dimension;
 	const { count, groups } = groupProfileTags(target);
 	const body = [
 		'%admin.players.registry.location_heading',
-		'%admin.players.registry.position §f' + position.replaceAll(' ', ', ') + '§r',
+		('%admin.players.registry.position ' + loc_colors.white) + position.replaceAll(' ', ', ') + loc_colors.reset,
 		'%admin.players.registry.dimension ' + dimensionText,
 		'',
 		...scoreBlock,
 		'',
-		'%admin.players.registry.tags_heading §7(' + count + ')'
+		('%admin.players.registry.tags_heading ' + loc_colors.material_iron + '(') + count + ')'
 	];
 	const reopen = () => playerRegistryDetails(player, name, openProfile);
 	const label = (group, title = false) => Object.prototype.hasOwnProperty.call(PROFILE_TAG_TITLES, group)
 		? '%admin.players.registry.tag.' + PROFILE_TAG_TITLES[group] + (title ? '.title' : '')
-		: (title ? '§l§8' : '§8') + group;
-	const items = groups.map(([group, tags]) => ({ text: label(group) + ' §8(' + tags.length + ')', run: () => {
+		: (title ? (loc_colors.bold + loc_colors.dark_gray) : loc_colors.dark_gray) + group;
+	const items = groups.map(([group, tags]) => ({ text: label(group) + (' ' + loc_colors.dark_gray + '(') + tags.length + ')', run: () => {
 		if (!registryAllowed(player)) return;
 		const fresh = findPlayer(name);
 		if (!fresh) return reopen();
 		const values = groupProfileTags(fresh).groups.find(([key]) => key === group)?.[1] ?? [];
-		const body = values.map(tag => '§8■ §7' + tag + '§r').join('\n');
+		const body = values.map(tag => (loc_colors.dark_gray + '■ ' + loc_colors.material_iron) + tag + loc_colors.reset).join('\n');
 		return showMenu(player, label(group, true), body, [back(reopen)]);
 	} }));
 	items.push(back(openProfile));
@@ -396,6 +397,28 @@ function playerActions(player, target, openProfile = () => playersMenu(player)) 
 		{ text: '%admin.players.button.money', icon: 'textures/items/gold_ingot', run: () => playerMoney(player, target) },
 		...(target.hasTag('role:bot') ? [] : [{ text: '%admin.players.button.color', icon: 'textures/items/dye_powder_pink', run: () => playerColor(player, target) }])
 	);
+	// Эффекты, зачарования, слоты и инвентарь — только администратору и выше
+	if (hasRole(player, 'admin')) {
+		const kind = target.hasTag('role:bot') ? 'bot' : 'player', again = () => playerActions(player, target, openProfile);
+		const live = () => findPlayer(name);
+		items.push(
+			{ text: '%admin.main.button.effects', icon: 'textures/items/potion_bottle_confusion', run: () => effectsForm(player, kind, name, live, again) },
+			{ text: '%admin.bot.button.clear_effects', icon: 'textures/items/bucket_milk', run: () => {
+				const t = live();
+				if (!t) return targetGone(player, kind, name);
+				run(t, 'effect @s clear');
+				t.removeTag('state:invis');
+				tell(player, `chat.admin.${kind}.effect.cleared`, name);
+			} },
+			{ text: '%admin.tools.button.enchant', icon: 'textures/items/book_enchanted', run: () => adminEnchantMenu(player, again, live()) },
+			{ text: '%admin.bot.button.slots', icon: 'textures/items/iron_chestplate', run: () => slotsForm(player, kind, name, live, again) },
+			...(kind === 'bot' ? [] : [{ text: '%admin.players.button.clear_inventory', icon: 'textures/blocks/barrier', run: () => confirm(player, WARN_TITLE, '%admin.players.clear_inventory.body', () => {
+				if (!live()) return targetGone(player, kind, name);
+				run(player, `clear "${name}"`);
+				tell(player, 'chat.admin.player.inventory.cleared', name);
+			}, again) }])
+		);
+	}
 	if (!self) {
 		const muted = muteMinutesLeft(target) > 0;
 		items.push(
@@ -403,15 +426,17 @@ function playerActions(player, target, openProfile = () => playersMenu(player)) 
 			muted
 				? { text: '%admin.players.button.unmute', icon: 'textures/ui/mute_off', run: cmd('unmute') }
 				: { text: '%admin.players.button.mute', icon: 'textures/ui/mute_on', run: () => playerTerm(player, target, 'mute', '%admin.players.mute.title', TERMS_SHORT) },
-			// Тюрьма (!jail / !unjail): срок списком и причина
-			isJailed(target)
+			// Тюрьма (!jail / !unjail): срок списком и причина. Бота нельзя посадить, кикнуть и забанить — кнопок нет
+			...(target.hasTag('role:bot') ? [] : [isJailed(target)
 				? { text: '%admin.players.button.unjail', icon: 'textures/blocks/iron_bars', run: cmd('unjail') }
-				: { text: '%admin.players.button.jail', icon: 'textures/blocks/iron_bars', run: () => playerTerm(player, target, 'jail', '%admin.players.jail.title', TERMS_SHORT) },
+				: { text: '%admin.players.button.jail', icon: 'textures/blocks/iron_bars', run: () => playerTerm(player, target, 'jail', '%admin.players.jail.title', TERMS_SHORT) }]),
 			{ text: '%admin.players.button.warn', icon: 'textures/ui/WarningGlyph', run: () => playerReason(player, target, 'warn', '%admin.players.warn.title', '%admin.players.reason') },
 			// Снять одно предупреждение (если есть)
 			...(getWarns(target) > 0 ? [{ text: '%admin.players.button.unwarn', icon: 'textures/ui/check', run: cmd('unwarn') }] : []),
-			{ text: '%admin.players.button.kick', icon: 'textures/ui/cancel', run: () => playerReason(player, target, 'kick', '%admin.players.kick.title', '%admin.players.reason_optional') },
-			{ text: '%admin.players.button.ban', icon: 'textures/ui/ErrorGlyph', run: () => playerTerm(player, target, 'ban', '%admin.players.ban.title', TERMS_LONG) }
+			...(target.hasTag('role:bot') ? [] : [
+				{ text: '%admin.players.button.kick', icon: 'textures/ui/cancel', run: () => playerReason(player, target, 'kick', '%admin.players.kick.title', '%admin.players.reason_optional') },
+				{ text: '%admin.players.button.ban', icon: 'textures/ui/ErrorGlyph', run: () => playerTerm(player, target, 'ban', '%admin.players.ban.title', TERMS_LONG) }
+			])
 		);
 		// Роль меняет только владелец, и не самому себе
 		if (hasRole(player, 'owner') && !target.hasTag('role:owner') && !target.hasTag('role:bot')) {
@@ -433,9 +458,9 @@ function playerActions(player, target, openProfile = () => playersMenu(player)) 
 		// Заявка «Я забыл пароль» с экрана входа (registration/forgot.js) — сверить с Telegram и сбросить кнопкой ниже
 		...(target.hasTag('auth:reset_request') ? ['%admin.players.body.reset_request'] : []),
 		`%admin.players.body.lvl ${getScore(target, 'lvl')}`,
-		`%admin.players.body.warns ${getWarns(target)}§7/§f3§r`,
-		`%admin.players.body.money ${getScore(target, 'money')} §r${COIN_GLYPH}`,
-		...(isVip(target) ? [`%admin.players.body.vip_coins ${getScore(target, 'vip_coins')} §r${VIP_COIN_GLYPH}`] : []),
+		`%admin.players.body.warns ${getWarns(target)}${loc_colors.material_iron}/${loc_colors.white}3${loc_colors.reset}`,
+		`%admin.players.body.money ${getScore(target, 'money')} ${loc_colors.reset}${COIN_GLYPH}`,
+		...(isVip(target) ? [`%admin.players.body.vip_coins ${getScore(target, 'vip_coins')} ${loc_colors.reset}${VIP_COIN_GLYPH}`] : []),
 		`%admin.players.body.mute ${muteMinutesLeft(target) === Infinity ? '%chat.term.permanent' : muteMinutesLeft(target) > 0 ? muteMinutesLeft(target) + ' %admin.common.min' : '%admin.players.mute.none'}`,
 		// В тюрьме — сколько осталось
 		...(isJailed(target) ? [`%admin.players.body.jail ${jailMinutesLeft(target) === Infinity ? '%chat.term.permanent' : `${jailMinutesLeft(target)} %admin.common.min`}`] : [])
@@ -471,7 +496,7 @@ function playerColor(player, target) {
 	const colors = Object.keys(CHAT_COLORS);
 	const form = modal('%admin.players.color.title')
 		.dropdown('%admin.players.color.kind', ['%admin.players.color.kind.name', '%admin.players.color.kind.text'], { defaultValueIndex: 0 })
-		.dropdown('%admin.players.color.color', ['%admin.players.color.reset', ...colors.map(c => `§${CHAT_COLORS[c]}■§r %color.${c}`)], { defaultValueIndex: 0 });
+		.dropdown('%admin.players.color.color', ['%admin.players.color.reset', ...colors.map(c => `${locColor(CHAT_COLORS[c])}■${loc_colors.reset} %color.${c}`)], { defaultValueIndex: 0 });
 	showModal(player, form, (values) => {
 		const kind = values[0] === 1 ? 'text' : 'name';
 		const i = values[1];
@@ -482,7 +507,7 @@ function playerColor(player, target) {
 function playerMoney(player, target, back = () => playerActions(player, target)) {
 	const actions = ['add', 'take', 'set'];
 	const form = modal('%admin.players.money.title')
-		.dropdown(`%admin.players.body.money ${getScore(target, 'money')} §r${COIN_GLYPH}\n%admin.players.body.vip_coins ${getScore(target, 'vip_coins')} §r${VIP_COIN_GLYPH}\n\n%admin.players.money.currency`, ['%admin.players.money.normal', '%admin.players.money.vip'], { defaultValueIndex: 0 })
+		.dropdown(`%admin.players.body.money ${getScore(target, 'money')} ${loc_colors.reset}${COIN_GLYPH}\n%admin.players.body.vip_coins ${getScore(target, 'vip_coins')} ${loc_colors.reset}${VIP_COIN_GLYPH}\n\n%admin.players.money.currency`, ['%admin.players.money.normal', '%admin.players.money.vip'], { defaultValueIndex: 0 })
 		.dropdown('%admin.players.money.action', actions.map(a => `%admin.players.money.${a}`), { defaultValueIndex: 0 })
 		.textField('%admin.players.money.amount', '%menu.bank.amount_placeholder');
 	showModal(player, form, (values) => {
@@ -573,14 +598,14 @@ function magnetForm(player) {
 function boostForm(player) {
 	const types = ['x2', 'x4'];
 	const form = modal('%admin.boosts.boost.title')
-		.dropdown('%admin.boosts.boost.type', [`§2${XP_GLYPH} x2`, `§3${XP_GLYPH} x4`], { defaultValueIndex: 0 })
+		.dropdown('%admin.boosts.boost.type', [`${loc_colors.dark_green}${XP_GLYPH} x2`, `${loc_colors.dark_aqua}${XP_GLYPH} x4`], { defaultValueIndex: 0 })
 		.dropdown('%admin.boosts.boost.minutes', BOOST_MINUTES.map(minutesLabel), { defaultValueIndex: 0 });
 	showModal(player, form, (values) => {
 		runChatCommand(player, 'boost', [types[values[0]], String(BOOST_MINUTES[values[1]])]);
 	}, () => boostsMenu(player));
 }
 
-const eventLabel = (ev) => `%chat.cmd.event.name.${ev} §8— %admin.boosts.auto.every ${EVENT_PERIOD[ev]} %admin.common.min`;
+const eventLabel = (ev) => `%chat.cmd.event.name.${ev} ${loc_colors.dark_gray}— %admin.boosts.auto.every ${EVENT_PERIOD[ev]} %admin.common.min`;
 
 // Ивенты по таймеру: переключатели табло settings (то же, что /scoreboard players set <ивент> settings 1|0)
 function autoEventsForm(player, onBack) {
@@ -609,23 +634,23 @@ function serverStatusLines() {
 	}
 	magnets.sort((a, b) => a.localeCompare(b));
 	return [
-		`%admin.server.online §f${online}`,
-		`%admin.server.staff §f${staff}`,
-		`%admin.server.moders §f${moders}`,
-		`%admin.server.helpers §f${helpers}`,
+		`%admin.server.online ${loc_colors.white}${online}`,
+		`%admin.server.staff ${loc_colors.white}${staff}`,
+		`%admin.server.moders ${loc_colors.white}${moders}`,
+		`%admin.server.helpers ${loc_colors.white}${helpers}`,
 		'',
 		...['x2', 'x4'].map(type => {
 			const seconds = boostSeconds(type);
 			const status = seconds > 0
 				? `%admin.server.on %admin.server.left ${Math.ceil(seconds / 60)} %admin.common.min`
 				: '%admin.server.off';
-			return `%admin.server.boost ${type} §8— ${status}`;
+			return `%admin.server.boost ${type} ${loc_colors.dark_gray}— ${status}`;
 		}),
 		'',
-		`%admin.server.magnets §f${magnets.join('§7, §f') || '%admin.server.none'}`,
+		`%admin.server.magnets ${loc_colors.white}${magnets.join((loc_colors.material_iron + ', ' + loc_colors.white)) || '%admin.server.none'}`,
 		'',
 		'%admin.server.auto',
-		...EVENTS.map(ev => `§8• %chat.cmd.event.name.${ev} §8— ${getSetting(ev) === 1 ? '%admin.server.on' : '%admin.server.off'}`)
+		...EVENTS.map(ev => `${loc_colors.dark_gray}• %chat.cmd.event.name.${ev} ${loc_colors.dark_gray}— ${getSetting(ev) === 1 ? '%admin.server.on' : '%admin.server.off'}`)
 	];
 }
 
@@ -651,7 +676,7 @@ function serverMenu(player) {
 
 export function botMenu(player) {
 	const bot = getBot(), name = getBotName(), st = botState();
-	const status = (title, value) => `${title}\n§r[ ${value} §r]`;
+	const status = (title, value) => `${title}\n${loc_colors.reset}[ ${value} ${loc_colors.reset}]`;
 	const toggle = (key, label, icon) => ({
 		text: status(`%admin.bot.button.${label}`, key === 'sit'
 			? st.sit ? '%admin.bot.sit.sneaking' : '%admin.bot.sit.standing'
@@ -668,13 +693,14 @@ export function botMenu(player) {
 		{ text: '%admin.bot.button.guide', icon: 'textures/items/book_normal', run: () => botGuide(player) },
 		{ text: '%admin.main.button.effects', icon: 'textures/items/potion_bottle_confusion', run: () => botEffects(player) },
 		{ text: '%admin.bot.button.clear_effects', icon: 'textures/items/bucket_milk', run: () => { run(bot, 'effect @s clear'); tell(player, 'chat.admin.bot.effect.cleared', bot.name); } },
+		{ text: '%admin.tools.button.enchant', icon: 'textures/items/book_enchanted', run: () => adminEnchantMenu(player, () => botMenu(player), getBot()) },
 	] : [{ text: '%admin.bot.button.spawn', icon: 'textures/server_icons/steve', run: async () => { const bot = await spawnBot(player); tell(player, bot ? 'chat.admin.bot.spawned' : 'chat.admin.bot.error.spawn', name); if (bot) botMenu(player); } }];
 	items.push(toggle('totem', 'totem', 'textures/items/totem'), toggle('returnOnLoad', 'return', 'textures/ui/refresh_light'),
 		{ text: '%admin.bot.button.rename', icon: 'textures/items/name_tag', run: () => botRename(player) },
 		// «Убрать бота» — только когда он в мире (без бота вверху кнопка «Вызвать бота»)
 		...(bot ? [{ text: '%admin.bot.button.remove', icon: 'textures/ui/cancel', run: () => { if (removeBot()) tell(player, 'chat.admin.bot.removed', name); botMenu(player); } }] : []),
 		back(() => admin_menu(player)));
-	showMenu(player, '%admin.bot.title', () => `%admin.bot.name §f${getBotName()}\n%admin.bot.status ${getBot() ? '%admin.bot.present' : '%admin.bot.absent'}`, items, () => admin_menu(player));
+	showMenu(player, '%admin.bot.title', () => `%admin.bot.name ${loc_colors.white}${getBotName()}\n%admin.bot.status ${getBot() ? '%admin.bot.present' : '%admin.bot.absent'}`, items, () => admin_menu(player));
 }
 
 // Режим бота (system/bot/bot.js): за мной и «повторяй» — за тем, кто открыл меню
@@ -685,15 +711,15 @@ function botModeMenu(player) {
 		if (error) return tell(player, error, ...(opts?.game ? [{ translate: `minigame.${opts.game}.name` }] : []));
 		tell(player, 'chat.admin.bot.mode', name, { translate: `admin.bot.mode.${mode}` });
 	};
-	const mode = (id, icon, opts) => ({ text: `§8 %admin.bot.mode.${id}\n%admin.bot.mode.${id}.desc`, icon, run: () => done(id, opts) });
-	showMenu(player, '%admin.bot.mode.title', `%admin.bot.mode.now §f %admin.bot.mode.${botState().mode}`, [
+	const mode = (id, icon, opts) => ({ text: `${loc_colors.dark_gray} %admin.bot.mode.${id}\n%admin.bot.mode.${id}.desc`, icon, run: () => done(id, opts) });
+	showMenu(player, '%admin.bot.mode.title', `%admin.bot.mode.now ${loc_colors.white} %admin.bot.mode.${botState().mode}`, [
 		mode('idle', 'textures/server_icons/steve'),
 		mode('dummy', 'textures/items/armor_stand'),
 		mode('follow', 'textures/items/lead', { target: player.name }),
 		mode('stay', 'textures/blocks/barrier'),
 		mode('mirror', 'textures/blocks/glass', { target: player.name }),
-		{ text: '§8 %admin.bot.mode.spar\n%admin.bot.mode.spar.desc', icon: 'textures/items/diamond_sword', run: () => botSpar(player) },
-		{ text: '§8 %admin.bot.mode.game\n%admin.bot.mode.game.desc', icon: 'textures/items/diamond_shovel', run: () => botGame(player) },
+		{ text: (loc_colors.dark_gray + ' %admin.bot.mode.spar\n%admin.bot.mode.spar.desc'), icon: 'textures/items/diamond_sword', run: () => botSpar(player) },
+		{ text: (loc_colors.dark_gray + ' %admin.bot.mode.game\n%admin.bot.mode.game.desc'), icon: 'textures/items/diamond_shovel', run: () => botGame(player) },
 		back(() => botMenu(player))
 	], () => botMenu(player));
 }
@@ -710,7 +736,7 @@ function botSpar(player) {
 
 function botGame(player) {
 	showMenu(player, '%admin.bot.game.title', '%admin.bot.game.body', [
-		...listGames().map(g => ({ text: `§8 %minigame.${g.def.id}.name\n§8 %menu.games.phase.${g.phase} §r(${g.players.size}/${g.def.maxPlayers})`, run: () => {
+		...listGames().map(g => ({ text: `${loc_colors.dark_gray} %minigame.${g.def.id}.name\n${loc_colors.dark_gray} %menu.games.phase.${g.phase} ${loc_colors.reset}(${g.players.size}/${g.def.maxPlayers})`, run: () => {
 			const error = setBotMode('game', { game: g.def.id });
 			if (error) return tell(player, error, { translate: `minigame.${g.def.id}.name` });
 			tell(player, 'chat.admin.bot.mode', getBotName(), { translate: 'admin.bot.mode.game' });
@@ -759,20 +785,28 @@ const EFFECT_SECONDS = [30, 60, 300, 600, 1800, 1000000];
 const secondsLabel = (s) => s >= 1000000 ? '\ue12c %admin.bot.effects.infinite'
 	: s < 60 ? `\ue12c ${s} %admin.bot.effects.sec` : `\ue12c ${s / 60} %admin.bot.effects.min`;
 
+// Эффекты, слоты, чары и очистка — общие формы для бота и игрока. kind — 'bot' или 'player' (заголовки и сообщения),
+// getTarget — найти цель заново: бот мог исчезнуть, игрок — выйти, пока открыта форма
+const targetGone = (player, kind, name) => kind === 'bot' ? tell(player, 'chat.admin.bot.error.absent') : tell(player, 'chat.cmd.error.offline', name);
+const formSection = (kind) => kind === 'bot' ? 'bot' : 'players';
+
 function botEffects(player) {
-	const form = modal('%admin.bot.effects.title')
+	effectsForm(player, 'bot', getBotName(), getBot, () => botMenu(player));
+}
+function effectsForm(player, kind, name, getTarget, back) {
+	const form = modal(`%admin.${formSection(kind)}.effects.title`)
 		.dropdown('%admin.bot.effects.effect', BOT_EFFECTS.map(id => `%effect.${id}.name`), { defaultValueIndex: 0 })
 		.slider('%admin.bot.effects.level', 0, 255, { valueStep: 1, defaultValue: 0 })
 		.dropdown('%admin.boosts.boost.minutes', EFFECT_SECONDS.map(secondsLabel), { defaultValueIndex: 1 })
 		.toggle('%admin.bot.effects.hide', { defaultValue: false });
 	showModal(player, form, ([effect, level, time, hide]) => {
-		const bot = getBot();
-		if (!bot) return tell(player, 'chat.admin.bot.error.absent');
+		const target = getTarget();
+		if (!target) return targetGone(player, kind, name);
 		const id = BOT_EFFECTS[effect], seconds = EFFECT_SECONDS[time];
-		run(bot, `effect @s ${id} ${seconds} ${Math.round(level)} ${hide ? 'true' : 'false'}`);
-		tell(player, 'chat.admin.bot.effect.added', bot.name, { translate: `effect.${id}.name` }, String(level + 1),
+		run(target, `effect @s ${id} ${seconds} ${Math.round(level)} ${hide ? 'true' : 'false'}`);
+		tell(player, `chat.admin.${kind}.effect.added`, target.name, { translate: `effect.${id}.name` }, String(level + 1),
 			seconds >= 1000000 ? { translate: 'admin.bot.effects.infinite' } : { rawtext: [{ text: String(seconds < 60 ? seconds : seconds / 60) + ' ' }, { translate: seconds < 60 ? 'admin.bot.effects.sec' : 'admin.bot.effects.min' }] });
-	}, () => botMenu(player));
+	}, back);
 }
 
 // Слоты бота: хотбар 1–9, вторая рука, броня. Пустой ID — очистить слот. Для хотбара можно сразу выбрать слот в руку
@@ -789,37 +823,45 @@ const slotName = (slot) => {
 	const [key, num] = slot.label.slice(1).split(' ');
 	return { rawtext: [{ translate: key }, { text: num ? ` ${num}` : '' }] };
 };
+// Игроку — ещё и 27 ячеек инвентаря
+export const PLAYER_SLOTS = [...BOT_SLOTS,
+	...Array.from({ length: 27 }, (_, i) => ({ id: `inventory${i + 1}`, slot: `slot.inventory ${i}`, label: `%admin.slots.inventory ${i + 1}` }))];
 function botSlots(player) {
-	const form = modal('%admin.bot.slots.title')
-		.dropdown('%admin.bot.slots.slot', BOT_SLOTS.map(s => s.label), { defaultValueIndex: 0 })
+	slotsForm(player, 'bot', getBotName(), getBot, () => botMenu(player));
+}
+function slotsForm(player, kind, name, getTarget, back) {
+	const slots = kind === 'bot' ? BOT_SLOTS : PLAYER_SLOTS;
+	const form = modal(`%admin.${formSection(kind)}.slots.title`)
+		.dropdown('%admin.bot.slots.slot', slots.map(s => s.label), { defaultValueIndex: 0 })
 		.textField('%admin.bot.slots.id', 'minecraft:diamond_sword')
 		.textField('%admin.item.count', '1', { defaultValue: '1' })
 		.textField('%admin.item.data', '0', { defaultValue: '0' })
 		.toggle('%admin.bot.slots.select', { defaultValue: true });
 	showModal(player, form, ([slotIndex, id, count, data, select]) => {
-		const bot = getBot();
-		if (!bot) return tell(player, 'chat.admin.bot.error.absent');
-		const slot = BOT_SLOTS[slotIndex];
-		const target = `replaceitem entity "${bot.name}" ${slot.slot}`;
+		const entity = getTarget();
+		if (!entity) return targetGone(player, kind, name);
+		const slot = slots[slotIndex];
+		// Запомнить предмет бота — после перезахода в мир бот получит его заново (system/bot/bot.js)
+		const remember = (item) => { if (kind === 'bot') rememberBotItem(slot.slot, item); };
+		const target = `replaceitem entity "${entity.name}" ${slot.slot}`;
 		if (select && slot.hotbar !== undefined) {
-			try { bot.selectedSlotIndex = slot.hotbar; } catch { /* у бота нет выбора слота */ }
+			try { entity.selectedSlotIndex = slot.hotbar; } catch { /* выбор слота недоступен */ }
 		}
 		if (!String(id ?? '').trim()) {
 			run(player, `${target} air`);
-			rememberBotItem(slot.slot);
-			return tell(player, 'chat.admin.bot.slots.cleared', bot.name, slotName(slot));
+			remember();
+			return tell(player, `chat.admin.${kind}.slots.cleared`, entity.name, slotName(slot));
 		}
 		const parsed = parseItemFields(id, count, data, 64);
 		if (parsed.error) return tell(player, parsed.error, ...(parsed.args ?? []));
 		run(player, `${target} ${parsed.id} ${parsed.count} ${parsed.data}`).then(r => {
 			if (r === undefined) tell(player, 'chat.admin.item.error.unknown', parsed.id);
 			else {
-				// Запомнить — после перезахода в мир бот получит предмет заново (system/bot/bot.js)
-				rememberBotItem(slot.slot, `${parsed.id} ${parsed.count} ${parsed.data}`);
-				tell(player, 'chat.admin.bot.slots.set', bot.name, parsed.id);
+				remember(`${parsed.id} ${parsed.count} ${parsed.data}`);
+				tell(player, `chat.admin.${kind}.slots.set`, entity.name, parsed.id);
 			}
 		});
-	}, () => botMenu(player));
+	}, back);
 }
 
 // Сообщение в общий чат от имени бота — в том же формате, что сообщения игроков (sendChatMessage из chat/chat.js)
@@ -831,6 +873,8 @@ function botSay(player) {
 		const bot = getBot();
 		if (!text) return botMenu(player);
 		if (!bot) return tell(player, 'chat.admin.bot.error.absent');
+		// Мут бота действует и на сообщения от его имени
+		if (muteMinutesLeft(bot) > 0) return tell(player, 'chat.admin.bot.error.muted');
 		// Ограничение длины, как в обычном чате
 		if (text.length > 200) return tell(player, 'chat.error.too_long');
 		sendChatMessage(bot, text);

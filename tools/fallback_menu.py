@@ -54,8 +54,14 @@ def open_scene(scene):
     return f'/tag {PL} add {GO}{scene[3:]}'
 
 
+# Звуки как в меню сервера (scripts/menu/common/forms.js, utils.js menuFeedback): клик на каждую кнопку,
+# подтверждение — после применённой настройки и телепорта. Покупки звучат из своих функций (ui/menu_success, ui/menu_error).
+CLICK = f'/execute as {PL} at @s run function ui/menu_click'
+SUCCESS = f'/execute as {PL} at @s run function ui/menu_success'
+
+
 def button(name, *commands):
-    commands = list(commands)
+    commands = [CLICK, *commands]
     if any(c.startswith(f'/tag {PL} add {GO}') for c in commands): commands.append(f'/tag {PL} add {NAV_TAG}')
     return {'name': raw(*name) if isinstance(name, tuple) else raw(name), 'commands': commands}
 
@@ -105,18 +111,18 @@ for i in range(14, 22):
 
 def toggle(kind, on_cmds, off_cmds):
     return scene(f'fb_{kind}', B(kind), [f'%menu.settings.{kind}.body'], [
-        button(B('enable'), *on_cmds, tell('chat.settings.enabled'), open_scene('fb_settings')),
-        button(B('disable'), *off_cmds, tell('chat.settings.disabled'), open_scene('fb_settings')),
+        button(B('enable'), *on_cmds, tell('chat.settings.enabled'), SUCCESS, open_scene('fb_settings')),
+        button(B('disable'), *off_cmds, tell('chat.settings.disabled'), SUCCESS, open_scene('fb_settings')),
         back('fb_settings')])
 
 
 def board(label, fn_name, msg):
-    return button(label, f'/execute as {PL} at @s run function settings/{fn_name}', tell(msg), open_scene('fb_settings'))
+    return button(label, f'/execute as {PL} at @s run function settings/{fn_name}', tell(msg), SUCCESS, open_scene('fb_settings'))
 
 
 def warp(label, warp_id, x, y, z):
     done = json.dumps({'rawtext': [{'translate': 'chat.cmd.warp.done', 'with': {'rawtext': [{'translate': f'warp.{warp_id}'}]}}]}, ensure_ascii=False)
-    return button(label, f'/tellraw {PL} {done}', f'/tp {PL} {x} {y} {z}')  # сначала сообщение: после tp игрок уже не рядом с NPC
+    return button(label, f'/tellraw {PL} {done}', SUCCESS, f'/tp {PL} {x} {y} {z}')  # сначала сообщение: после tp игрок уже не рядом с NPC
 
 
 scenes = [
@@ -201,8 +207,9 @@ for x, sc in enumerate(scenes):
     npcs.append(f'execute unless entity @e[type=npc,tag=npc:{t}] run setblock {x} {NPC_Y - 1} {NPC_Z} barrier')
     npcs.append(f'execute unless entity @e[type=npc,tag=npc:{t}] run summon minecraft:npc {t} {x} {NPC_Y} {NPC_Z}')
     npcs.append(f'tag @e[type=npc,name={t},tag=!npc:{t}] add npc:{t}')
-    # Рядом нет игрока с меню в руке — домой (NPC переносится к игроку при открытии сцены)
-    npcs.append(f'execute as @e[type=npc,tag=npc:{t}] at @s unless entity @a[r=6,hasitem={{item=minecraft:compass,location=slot.weapon.mainhand}}] run tp @s {x} {NPC_Y} {NPC_Z}')
+    # Во время резерва NPC остаётся рядом с компасом; при выключении резерва все сцены возвращаются домой.
+    npcs.append(f'execute if score fallback system matches 1 as @e[type=npc,tag=npc:{t}] at @s unless entity @a[r=6,hasitem={{item=minecraft:compass,location=slot.weapon.mainhand}}] run tp @s {x} {NPC_Y} {NPC_Z}')
+    npcs.append(f'execute if score fallback system matches 0 as @e[type=npc,tag=npc:{t}] at @s run tp @s {x} {NPC_Y} {NPC_Z}')
 assert len(scenes) <= 16, 'NPC не помещаются в один чанк'
 # Переходы: открыть сцену тем, у кого кнопка поставила тег, — уже после закрытия окна
 nav = ['# --- Запасное меню: открыть сцену, выбранную кнопкой (теги sys:fb_go_<сцена>) ---',

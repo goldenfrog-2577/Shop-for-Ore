@@ -2,11 +2,11 @@
 // Список: получено — цветом (зелёное — достижение, фиолетовое — испытание), нет — серым с прогрессом.
 // Нажатие — описание, прогресс и награда.
 
-import { metricNumbers } from '../utils.js';
+import { metricNumbers, loc_colors } from '../utils.js';
 import { showMenu, backButton } from './common/forms.js';
 import { ACHIEVEMENTS, GLYPH, has, progressOf, countOf, rewardText } from '../system/player/achievements.js';
 
-const color = (a) => a.type === 'challenge' ? '§5' : '§2';
+const color = (a) => a.type === 'challenge' ? loc_colors.dark_purple : loc_colors.dark_green;
 const num = (n) => n >= 10000 ? metricNumbers(n) : String(n);
 
 // Порядок меню: сначала достижения, затем испытания; внутри — одинаковые темы.
@@ -36,14 +36,14 @@ const MENU_ACHIEVEMENTS = [...ACHIEVEMENTS].sort((a, b) =>
 function statusLine(player, a) {
 	if (has(player, a.id)) return `${color(a)} %menu.achievements.done`;
 	const pr = progressOf(player, a);
-	return pr ? `§8${num(pr[0])} / ${num(pr[1])}` : '§8 %menu.achievements.locked';
+	return pr ? `${loc_colors.dark_gray}${num(pr[0])} / ${num(pr[1])}` : (loc_colors.dark_gray + ' %menu.achievements.locked');
 }
 
 export function achievementsMenu(player, back) {
 	const again = () => achievementsMenu(player, back);
-	showMenu(player, '%menu.achievements.title', `%menu.achievements.body\n%menu.achievements.count §e${countOf(player)}§7 / §e${ACHIEVEMENTS.length}`, [
+	showMenu(player, '%menu.achievements.title', `%menu.achievements.body\n%menu.achievements.count ${loc_colors.yellow}${countOf(player)}${loc_colors.material_iron} / ${loc_colors.yellow}${ACHIEVEMENTS.length}`, [
 		...MENU_ACHIEVEMENTS.map(a => ({
-			text: `${has(player, a.id) ? color(a) : '§8'}${GLYPH[a.type]} %ach.${a.id}.name\n${statusLine(player, a)}`,
+			text: `${has(player, a.id) ? color(a) : loc_colors.dark_gray}${GLYPH[a.type]} %ach.${a.id}.name\n${statusLine(player, a)}`,
 			run: () => details(player, a, again)
 		})),
 		backButton(back)
@@ -57,13 +57,13 @@ function details(player, a, back) {
 	const lines = [
 		`${color(a)} %menu.achievements.type.${a.type}`,
 		'',
-		`§7 %ach.${a.id}.desc`,
+		`${loc_colors.material_iron} %ach.${a.id}.desc`,
 		'',
-		pr ? `§7 %menu.achievements.progress §e${num(pr[0])}§7 / §e${num(pr[1])}` : '',
-		`§7 %menu.achievements.reward ${reward}`,
+		pr ? `${loc_colors.material_iron} %menu.achievements.progress ${loc_colors.yellow}${num(pr[0])}${loc_colors.material_iron} / ${loc_colors.yellow}${num(pr[1])}` : '',
+		`${loc_colors.material_iron} %menu.achievements.reward ${reward}`,
 		'',
-		has(player, a.id) ? `${color(a)} %menu.achievements.done` : '§8 %menu.achievements.locked'
+		has(player, a.id) ? `${color(a)} %menu.achievements.done` : (loc_colors.dark_gray + ' %menu.achievements.locked')
 	].filter((l, i, arr) => l !== '' || arr[i - 1] !== '');
 	// Заголовок: сначала §l, потом цвет
-	showMenu(player, `§l${color(a)}${GLYPH[a.type]} %ach.${a.id}.name`, lines.join('\n'), [backButton(back)], back);
+	showMenu(player, `${loc_colors.bold}${color(a)}${GLYPH[a.type]} %ach.${a.id}.name`, lines.join('\n'), [backButton(back)], back);
 }

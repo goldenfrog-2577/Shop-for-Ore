@@ -186,8 +186,8 @@ function wakeBoss(player, count) {
 	let entity;
 	try {
 		const [x, y, z] = SUMMON;
-		entity = overworld().spawnEntity(BOSS, { x, y, z });
-		entity.triggerEvent('server:spawn_emerging');
+		// Событие появления — сразу при создании: иначе клиент успевает показать кадр в T-позе до анимации выхода
+		entity = overworld().spawnEntity(BOSS, { x, y, z }, { spawnEvent: 'server:spawn_emerging' });
 		entity.triggerEvent('server:hp_' + count);
 		if (!entity.runCommand('replaceitem entity @s slot.weapon.offhand 0 totem_of_undying').successCount) {
 			throw new Error('Could not equip the boss totem');
@@ -222,7 +222,7 @@ function startFight(fighters, kick) {
 		if (!p) continue;
 		p.addTag(FIGHTER);
 		run(p, 'effect @s darkness 8 0 true');
-		run(p, 'playsound mob.warden.emerge @s ~ ~ ~ 2 1');
+		// Звук выхода (mob.warden.emerge) играет сама анимация появления — второй playsound накладывался на него
 		tell(p, 'chat.boss.start', String(n));
 	}
 	arenaArea(true);

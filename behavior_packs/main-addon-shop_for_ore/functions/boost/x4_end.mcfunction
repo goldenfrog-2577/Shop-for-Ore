@@ -1,4 +1,4 @@
-# Конец буста x4_boost: сообщение, сброс табло, снятие тегов, звук.
+# Конец буста x4_boost: сообщение, сброс табло, снятие тегов, звук
 execute if score boost_x4 system matches 0 run tellraw @a {"rawtext":[{"translate":"chat.boost.x4_end"}]}
 scoreboard players reset * display
 scoreboard players set scoreboards.map display 0

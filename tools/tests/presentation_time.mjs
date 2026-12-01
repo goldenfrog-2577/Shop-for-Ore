@@ -1,10 +1,11 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+import { withColors } from './helpers/color_palette.mjs';
 const bp=new URL('../../behavior_packs/main-addon-shop_for_ore/',import.meta.url);
 const load=p=>fs.readFileSync(new URL(p,bp),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/\bexport (?=(?:async )?function|const)/g,'');
 const events={tick:{subscribe(){}},playerLeave:{subscribe(){}}};
 const player={name:'P',tags:new Set(),scores:{lvl:1,money:20,vip_coins:50,xp:10,stat_playtime:120},hasTag:t=>player.tags.has(t)};player.scoreboard=player;
 const context={world:{afterEvents:events},system:{runInterval(){}},getScore:(p,id)=>p.scores[id]??0,isVip:p=>p.hasTag('player:vip'),metricNumbers:String,MAX_LEVEL:40,run(){}};
-vm.runInNewContext(load('scripts/system/ui/hud.js')+'\nglobalThis.hud=hudRawtext;',context);
+vm.runInNewContext(load('scripts/system/ui/hud.js')+'\nglobalThis.hud=hudRawtext;',withColors(context));
 for(const icons of [false,true])for(const level of [0,1,40]){
 	player.scores.lvl=level;player.tags=new Set(['player:vip',...(icons?['player:board_icons']:[])]);
 	const raw=context.hud(player),text=JSON.stringify(raw);assert.ok(text.includes('VIP'));assert.ok(text.includes('\ue128'));assert.ok(!text.includes('"objective":"xp"'));assert.ok(!text.includes('"objective":"lvl"'));assert.ok(text.includes('vip_coins'));
@@ -20,6 +21,6 @@ const comp={hasEnchantment:()=>false,canAddEnchantment:()=>true,addEnchantment:e
 const item={typeId:'minecraft:diamond_sword',getComponent:()=>comp};let writes=0;
 const ench={EnchantmentTypes:{get:id=>id==='minecraft:sharpness'?{id}:undefined},ITEM_ENCHANTS:[{id:'sharpness',name:'enchantment.damage.all',max:5}],PICKAXE_ENCHANTS:[],hasRole:p=>p.admin,tell(){},};
 const admin={admin:true,getComponent:()=>({container:{getItem:()=>item,setItem:()=>writes++}})};
-vm.runInNewContext(load('scripts/menu/admin/admin_enchant.js')+'\nglobalThis.apply=applyAdminEnchant;',ench);
+vm.runInNewContext(load('scripts/menu/admin/admin_enchant.js')+'\nglobalThis.apply=applyAdminEnchant;',withColors(ench));
 ench.apply(admin,0,item.typeId,'sharpness',3);assert.equal(writes,1);ench.apply(admin,0,item.typeId,'sharpness',99);assert.equal(writes,1);ench.apply({...admin,admin:false},0,item.typeId,'sharpness',1);assert.equal(writes,1);
 console.log('PASS: VIP HUD in both modes, historical minutes, duration formatting, batched seconds and enchantment limits/rights.');
