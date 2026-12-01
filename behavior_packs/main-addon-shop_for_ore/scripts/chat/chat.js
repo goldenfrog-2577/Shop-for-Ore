@@ -1,6 +1,6 @@
 // --- Чат-логика и антиспам для Shop for Ore ---
 import { world, system } from '@minecraft/server';
-import { getScore, metricNumbers, emotes, isPending, isBot, getRole, ROLE_COLORS, BOT_COLOR, muteMinutesLeft, getChatColor, impersonatedRole, tell, run, isVip } from '../utils.js';
+import { getScore, metricNumbers, emotes, isPending, isBot, getRole, ROLE_COLORS, BOT_COLOR, muteMinutesLeft, getChatColor, impersonatedRole, tell, run, isVip, loc_colors } from '../utils.js';
 import { censor } from './censor.js';
 import { LEVEL_RANK_RE } from '../system/player/ranks.js';
 
@@ -66,8 +66,8 @@ function getRanks(player) {
 
 // --- Цвет ника и текста в чате: тег chat:name_color / chat:text_color (команда !color), иначе ник — цвет роли ---
 const botNameColor = player => ROLE_COLORS[['owner', 'admin', 'moder', 'helper'].find(role => player.hasTag('role:' + role))] ?? BOT_COLOR;
-const nameColorOf = (player) => getChatColor(player, 'name') ?? ROLE_COLORS[getRole(player)] ?? '§f';
-const textColorOf = (player) => getChatColor(player, 'text') ?? '§f';
+const nameColorOf = (player) => getChatColor(player, 'name') ?? ROLE_COLORS[getRole(player)] ?? loc_colors.white;
+const textColorOf = (player) => getChatColor(player, 'text') ?? loc_colors.white;
 
 // --- Замена эмодзи в сообщении на символы ---
 // Имя эмодзи начинается с буквы: «счёт 1:2:3» и время «12:30:» — не эмодзи
@@ -145,19 +145,19 @@ export function sendChatMessage(sender, message) {
 	const formatMessage = replaceEmotes(censor(message));
 	// Бот карты: только префикс «Бот» — роли и ранги (rank:) его не перебивают
 	if (isBot(sender)) {
-		const rawtext = [{ text: ` §7${time} §8[` }];
-		rawtext.push({ translate: 'role.tag.bot' }, { text: `§r§8] | [§r${Math.max(1, getScore(sender, 'lvl'))}§8]§r ${botNameColor(sender)}${sender.name}  §f${formatMessage}` });
+		const rawtext = [{ text: ` ${loc_colors.material_iron}${time} ${loc_colors.dark_gray}[` }];
+		rawtext.push({ translate: 'role.tag.bot' }, { text: `${loc_colors.reset}${loc_colors.dark_gray}] | [${loc_colors.reset}${Math.max(1, getScore(sender, 'lvl'))}${loc_colors.dark_gray}]${loc_colors.reset} ${botNameColor(sender)}${sender.name}  ${loc_colors.white}${formatMessage}` });
 		run(world.getDimension('overworld'), `tellraw @a ${JSON.stringify({ rawtext })}`);
 		return;
 	}
 	// Префикс роли — переводимое слово (у обычного игрока — «Игрок» на языке читателя), поэтому не world.say, а tellraw с translate.
 	// Дальше — «Меломан», свои префиксы из тегов rank:, последним уровень или VIP; если их нет — только роль
 	const role = getRole(sender);
-	const rawtext = [{ text: ` §7${time} §8[` }, { translate: `role.tag.${role}` }];
+	const rawtext = [{ text: ` ${loc_colors.material_iron}${time} ${loc_colors.dark_gray}[` }, { translate: `role.tag.${role}` }];
 	// Собрал все 15 пластинок (system/player/discs.js) — префикс «Меломан» на языке читателя
-	if (sender.hasTag('music:collector')) rawtext.push({ text: '§r§8] | [§r' }, { translate: 'rank.collector' });
-	if (ranks.length) rawtext.push({ text: `§r§8] | [§r${ranks.join('§r§8] | [§r')}` });
-	rawtext.push({ text: `§r§8]§r ${nameColor}${sender.name}  ${textColor}${formatMessage}` });
+	if (sender.hasTag('music:collector')) rawtext.push({ text: `${loc_colors.reset}${loc_colors.dark_gray}] | [${loc_colors.reset}` }, { translate: 'rank.collector' });
+	if (ranks.length) rawtext.push({ text: `${loc_colors.reset}${loc_colors.dark_gray}] | [${loc_colors.reset}${ranks.join(`${loc_colors.reset}${loc_colors.dark_gray}] | [${loc_colors.reset}`)}` });
+	rawtext.push({ text: `${loc_colors.reset}${loc_colors.dark_gray}]${loc_colors.reset} ${nameColor}${sender.name}  ${textColor}${formatMessage}` });
 	run(world.getDimension('overworld'), `tellraw @a ${JSON.stringify({ rawtext })}`);
 }
 
@@ -178,7 +178,7 @@ system.runInterval(() => {
 		const need = getScore(player, 'xp_need');
 		const xp = `${metricNumbers(getScore(player, 'xp'))}${need > 0 ? `/${metricNumbers(need)}` : ''}`;
 		// Ник над головой: цвет из !color, иначе у игрока белый, у персонала — цвет роли. У VIP вместо монет — VIP-коины
-		const nameTag = `${getChatColor(player, 'name') ?? (role === 'player' ? '§f' : ROLE_COLORS[role])}${player.name}\n§f - ${isVip(player) ? 'VIP' : metricNumbers(getScore(player,'lvl'))}\n§f - ${isVip(player) ? '\ue128' : xp}\n${isVip(player) ? `§f - ${metricNumbers(getScore(player, 'vip_coins'))}` : `§f - ${metricNumbers(getScore(player, 'money'))}`}\n§f - ${metricNumbers(getScore(player,'rebirth'))}`;
+		const nameTag = `${getChatColor(player, 'name') ?? (role === 'player' ? loc_colors.white : ROLE_COLORS[role])}${player.name}\n${loc_colors.white} - ${isVip(player) ? 'VIP' : metricNumbers(getScore(player,'lvl'))}\n${loc_colors.white} - ${isVip(player) ? '\ue128' : xp}\n${isVip(player) ? `${loc_colors.white} - ${metricNumbers(getScore(player, 'vip_coins'))}` : `${loc_colors.white} - ${metricNumbers(getScore(player, 'money'))}`}\n${loc_colors.white} - ${metricNumbers(getScore(player,'rebirth'))}`;
 		if (player.nameTag !== nameTag) player.nameTag = nameTag;
 	}
 });

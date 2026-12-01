@@ -1,6 +1,6 @@
 // Зачарование предмета из инвентаря без магазина; доступны только персоналу с правами администратора.
 import { EnchantmentTypes } from '@minecraft/server';
-import { hasRole, tell } from '../../utils.js';
+import { hasRole, tell, loc_colors } from '../../utils.js';
 import { showMenu, showModal, modal, backButton } from '../common/forms.js';
 import { ITEM_ENCHANTS, PICKAXE_ENCHANTS, nameKey } from '../enchant_shop.js';
 
@@ -15,6 +15,8 @@ const EXTRA = [
 ];
 const CATALOG = [...ITEM_ENCHANTS, ...PICKAXE_ENCHANTS, ...EXTRA.map(([id,name,max]) => ({id,name,max}))];
 const inventory = p => p.getComponent('inventory').container;
+
+// Уже наложенные чары остаются в списке, даже если предмет нельзя зачаровать ими повторно.
 export function adminEnchantOptions(item) {
 	const list = item?.getComponent('minecraft:enchantable');
 	if (!list) return [];
@@ -24,6 +26,8 @@ export function adminEnchantOptions(item) {
 		try { return list.hasEnchantment(type) || list.canAddEnchantment({ type, level: 1 }); } catch { return false; }
 	});
 }
+
+// Форма открывается отдельно от применения: перед записью повторно проверяем слот и тип предмета.
 export function applyAdminEnchant(player, slot, expectedType, enchantId, rawLevel) {
 	if (!hasRole(player, 'admin')) return tell(player, 'chat.cmd.error.no_permission');
 	const container = inventory(player), item = container.getItem(slot);
@@ -46,7 +50,7 @@ export function adminEnchantMenu(player, back) {
 	for (let slot = 0; slot < container.size; slot++) {
 		const item = container.getItem(slot);
 		if (!adminEnchantOptions(item).length) continue;
-		items.push({ text: `${item.nameTag || '%' + nameKey(item.typeId)}\n§r%admin.enchant.slot ${slot + 1}`, icon: 'textures/items/book_enchanted', run: () => choose(player, slot, item.typeId, () => adminEnchantMenu(player, back)) });
+		items.push({ text: `${item.nameTag || '%' + nameKey(item.typeId)}\n${loc_colors.reset}%admin.enchant.slot ${slot + 1}`, icon: 'textures/items/book_enchanted', run: () => choose(player, slot, item.typeId, () => adminEnchantMenu(player, back)) });
 	}
 	showMenu(player, '%admin.enchant.title', items.length ? '%admin.enchant.body' : '%admin.enchant.empty', [...items, backButton(back)], back);
 }
@@ -54,7 +58,7 @@ function choose(player, slot, typeId, back) {
 	const item = inventory(player).getItem(slot);
 	if (!item || item.typeId !== typeId) return tell(player, 'chat.shop.item_enchant.error.changed');
 	const options = adminEnchantOptions(item);
-	const form = modal('%admin.enchant.title').dropdown('%admin.enchant.choose', options.map(e => '%' + e.name + ' §f(0–' + e.max + ')'), { defaultValueIndex: 0 })
+	const form = modal('%admin.enchant.title').dropdown('%admin.enchant.choose', options.map(e => '%' + e.name + (' ' + loc_colors.white + '(0–') + e.max + ')'), { defaultValueIndex: 0 })
 		.textField('%admin.enchant.level', '1', { defaultValue: '1' });
 	showModal(player, form, ([i,level]) => applyAdminEnchant(player, slot, typeId, options[i]?.id, level), back);
 }

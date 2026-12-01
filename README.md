@@ -253,11 +253,16 @@ node tools/content_log.mjs 'C:\\path\\to\\ContentLog.txt' --follow
 ```
 
 `--json` выводит по одному JSON-объекту на группу ошибок.
+
 Репозиторий содержит два пака — их нужно разложить по своим папкам, а не клонировать целиком в одну:
 
 1. `behavior_packs/main-addon-shop_for_ore` → `development_behavior_packs/` (или `behavior_packs/` внутри папки мира).
 2. `resource_packs/main-rp-shop_for_ore` → `development_resource_packs/` (или `resource_packs/` внутри папки мира).
 3. Подключите к миру пак ресурсов и пак поведения (пак `server-ui` из старых версий больше не нужен — его табло теперь в основном паке). Для Script API в настройках мира должны быть включены экспериментальные функции (переключатель «Beta APIs»).
+
+### Цветовая палитра
+
+Единственный источник кодов цветов и форматирования — `loc_colors` в `scripts/utils.js`; динамический код ищется через `locColor(code)`. Цветные `.mcfunction` и четыре `.lang` хранятся как шаблоны в `tools/color_templates/`: вместо `§`-кода используется токен `{{loc:имя_цвета}}`. Редактируйте шаблоны, затем запускайте `python tools/color_templates.py`; `python tools/color_templates.py --check` проверяет, что игровые файлы совпадают с шаблонами и палитрой. Если правили сами `.lang`/`.mcfunction` (например, в мире), `python tools/color_templates.py --from-targets` пересоберёт шаблоны из них. Для перевода дополнительно запускайте `python tools/lang.py check`.
 
 ### Пространство имён аддона
 

@@ -36,7 +36,7 @@ async function startup(base, { fail, ready = false, limit = 40, heartbeat = true
   clearRun(id) { if (timers[id - 1]) timers[id - 1].active = false; }
  };
  const server = { world, system, BlockTypes: { get: id => ({ id }) }, EnchantmentTypes: { get: id => ({ id, maxLevel: 5 }) },
-  BlockVolume: class {}, ItemStack: class {}, ItemLockMode: { slot: 'slot' },
+  BlockVolume: class {}, ItemStack: class {}, MolangVariableMap: class {}, ItemLockMode: { slot: 'slot' },
   InputPermissionCategory: { Movement: 1 },
   GameMode: { Creative: 'Creative', Adventure: 'Adventure', Spectator: 'Spectator' }
  };

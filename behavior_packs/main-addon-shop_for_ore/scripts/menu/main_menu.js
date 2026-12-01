@@ -4,7 +4,7 @@
 
 import { world, system, ItemStack, ItemLockMode } from '@minecraft/server';
 import { isJailed, tellJailed } from '../system/security/jail.js';
-import { isPending, hasRole, tellText, tell, run, findPlayer, getScore, isBot, transferMoney, WARPS, MAX_LEVEL, RULES_COUNT, warpAllowed, shopBalance } from '../utils.js';
+import { isPending, hasRole, tellText, tell, run, findPlayer, getScore, isBot, transferMoney, WARPS, MAX_LEVEL, RULES_COUNT, warpAllowed, shopBalance, loc_colors } from '../utils.js';
 import { showMenu, showModal, modal, backButton, confirm, toggleMenu } from './common/forms.js';
 import { enchantsMenu } from './enchant_shop.js';
 import { cosmeticsMenu } from './cosmetics_shop.js';
@@ -21,7 +21,7 @@ import { bankAmount, exchangeCoins, inventoryCoins, rebirth } from '../system/ec
 const OPEN = '\n%menu.common.tap_to_open';
 const COIN = '', LVL = '';
 // Номер сборки в «Версия карты»
-const BUILD = '0.4.1';
+const BUILD = '0.4.1_20261121_dev';
 
 /** Строки описания из ключей prefix.1 … prefix.N через перенос. */
 const lines = (prefix, n, from = 1) => Array.from({ length: n - from + 1 }, (_, i) => `%${prefix}.${from + i}`).join('\n');
@@ -101,7 +101,20 @@ function syncMenuItems(player, notify = false) {
 	let adminReady = true;
 	if (hasRole(player, 'admin')) {
 		checkedWithoutAdmin.delete(player.id);
-		adminReady = equipMenu(inventory, 'server:admin_menu', 7);
+		// Пока слот 7 занимает запасной компас, админ-меню временно остаётся в другом слоте.
+		let adminSlot = 7;
+		if (borrowedCompass && player.hasTag('sys:fb_slot_7')) {
+			adminSlot = undefined;
+			for (let i = 0; i < inventory.size; i++) {
+				if (inventory.getItem(i)?.typeId === 'server:admin_menu') { adminSlot = i; break; }
+			}
+			if (adminSlot === undefined) {
+				for (let i = 0; i < inventory.size; i++) {
+					if (i !== 7 && !inventory.getItem(i)) { adminSlot = i; break; }
+				}
+			}
+		}
+		adminReady = adminSlot !== undefined && equipMenu(inventory, 'server:admin_menu', adminSlot);
 	} else if (notify || !checkedWithoutAdmin.has(player.id)) {
 		for (let i = 0; i < inventory.size; i++) {
 			if (inventory.getItem(i)?.typeId === 'server:admin_menu') inventory.setItem(i);
@@ -150,9 +163,10 @@ function mapInfo(player) {
 // Значки разделов — escape-последовательностями: так их не потеряет ни один редактор
 const HOWTOPLAY = ['\ue101 ' + lines('menu.howtoplay.line', 5), '\ue152 ' + lines('menu.howtoplay.line', 9, 6), '\ue151 ' + lines('menu.howtoplay.line', 13, 10),
 	...Array.from({ length: 8 }, (_, i) => `%menu.howtoplay.line.${14 + i}`)].join('\n\n');
-// Строк «что нового» в .lang: menu.version.line.3…VERSION_LINES
-const VERSION_LINES = 47;
-const VERSION = `%menu.version.line.1\n\n§r %menu.version.label §a${BUILD}§r\n%menu.version.current\n\n%menu.version.line.2\n\n${lines('menu.version.line', VERSION_LINES, 3)}`;
+
+// Строк «что нового» в .lang: menu.version.line.2…VERSION_LINES
+const VERSION_LINES = 4;
+const VERSION = `%menu.version.line.1\n\n${loc_colors.reset}%menu.version.label ${loc_colors.green}${BUILD}${loc_colors.reset}\n\n${lines('menu.version.line', VERSION_LINES, 2)}`;
 
 /** Страница текста с одной кнопкой «Назад». */
 function textPage(player, title, body, back) {
@@ -167,18 +181,19 @@ const CREATORS = [
 		['telegram', 'https://t.me/goldenfrog_2577'],
 		['discord', '@goldenfrog_2577'],
 		['twitter', 'https://twitter.com/goldenfrog_2577'],
+		['youtube', 'https://youtube.com/@goldenfrog_'],
 		['planet_minecraft', 'https://www.planetminecraft.com/member/goldenfrog/']
 	] },
 	{ id: 'nastya', name: 'NastyaXs00', icon: 'alex' },
 	{ id: 'claude', name: 'Claude', model: 'Opus 5.5', company: 'Anthropic', icon: 'creator_claude', links: [['site', 'https://claude.ai/']] },
-	{ id: 'codex', name: 'Codex', model: 'GPT-6.1 Sol', company: 'OpenAI', icon: 'creator_codex', links: [['site', 'https://openai.com/codex/']] }
+	{ id: 'codex', name: 'Codex', model: 'GPT-6.2 Astra', company: 'OpenAI', icon: 'creator_codex', links: [['site', 'https://openai.com/codex/']] }
 ];
 
 function creators(player) {
 	const back = () => mapInfo(player);
 	const reopen = () => creators(player);
 	const items = CREATORS.map(creator => ({
-		text: '§8' + creator.name + '\n' + (creator.model ? '§8' + creator.model : '%menu.creators.' + creator.id + '.role'),
+		text: loc_colors.dark_gray + creator.name + '\n' + (creator.model ? loc_colors.dark_gray + creator.model : '%menu.creators.' + creator.id + '.role'),
 		icon: CREATOR_ICONS + creator.icon,
 		run: () => creatorCard(player, creator, reopen)
 	}));
@@ -188,8 +203,8 @@ function creators(player) {
 }
 
 function creatorCard(player, creator, back) {
-	const title = '§l§8' + creator.name;
-	const heading = creator.company ? '§f' + creator.company + ' §8· §f' + creator.model + '§r'
+	const title = (loc_colors.bold + loc_colors.dark_gray) + creator.name;
+	const heading = creator.company ? loc_colors.white + creator.company + (' ' + loc_colors.dark_gray + '· ' + loc_colors.white) + creator.model + loc_colors.reset
 		: '%menu.creators.' + creator.id + '.heading';
 	const body = heading + '\n\n%menu.creators.' + creator.id + '.bio';
 	const reopen = () => creatorCard(player, creator, back);
@@ -200,7 +215,7 @@ function creatorCard(player, creator, back) {
 }
 
 function creatorLinks(player, creator, back) {
-	const form = modal('%menu.creators.links.title §8» ' + creator.name);
+	const form = modal(('%menu.creators.links.title ' + loc_colors.dark_gray + '» ') + creator.name);
 	for (const [index, [key, url]] of creator.links.entries()) {
 		const label = '%menu.creators.link.' + key;
 		form.textField(index === 0 ? '%menu.creators.copy_hint\n\n' + label : label, url, { defaultValue: url });
@@ -222,7 +237,7 @@ function shop(player) {
 }
 
 /** Товар магазина: покупку и проверку денег делает функция .mcfunction от имени игрока. */
-const product = (player, text, price, glyph, fn, icon) => ({ text: `${text}\n§8${price} ${glyph}`, icon, run: () => run(player, `function ${fn}`) });
+const product = (player, text, price, glyph, fn, icon) => ({ text: `${text}\n${loc_colors.dark_gray}${price} ${glyph}`, icon, run: () => run(player, `function ${fn}`) });
 
 function pvpKits(player) {
 	const back = () => shop(player);
@@ -287,7 +302,7 @@ function musicSetting(player, back) {
 	const current = playback(player);
 
 	const body = () => {
-		const now = current ? `§f ${trackTitle(current.track)} §8— §f ${trackArtist(current.track)}` : '§8—';
+		const now = current ? `${loc_colors.white} ${trackTitle(current.track)} ${loc_colors.dark_gray}— ${loc_colors.white} ${trackArtist(current.track)}` : (loc_colors.dark_gray + '—');
 		const lines = [
 			'%menu.settings.music.body',
 			'',
@@ -295,12 +310,12 @@ function musicSetting(player, back) {
 			`%menu.music.now ${now}`
 		];
 		if (Number.isFinite(current?.position)) {
-			lines.push(`%menu.music.position §f${musicTime(current.position)} §7/ §f${musicTime(current.duration)}`);
+			lines.push(`%menu.music.position ${loc_colors.white}${musicTime(current.position)} ${loc_colors.material_iron}/ ${loc_colors.white}${musicTime(current.duration)}`);
 		}
 		lines.push(
 			`%menu.music.source ${discMode ? '%menu.music.source.discs' : '%menu.music.source.server'}`,
-			`%menu.music.volume §f${getVolume(player)}§7 / 100`,
-			`%menu.music.discs §f${discs.length}§7 / ${DISCS.length}`
+			`%menu.music.volume ${loc_colors.white}${getVolume(player)}${loc_colors.material_iron} / 100`,
+			`%menu.music.discs ${loc_colors.white}${discs.length}${loc_colors.material_iron} / ${DISCS.length}`
 		);
 		return lines.join('\n');
 	};
@@ -389,13 +404,13 @@ function musicCollection(player, back) {
 		if (!owned.includes(disc.id)) {
 			const source = BOSS_DISCS.includes(disc.id) ? 'boss' : 'mine';
 			return {
-				text: `§8???\n%menu.music.hint.${source}`,
+				text: `${loc_colors.dark_gray}???\n%menu.music.hint.${source}`,
 				icon: 'textures/ui/lock',
 				run: () => tell(player, 'chat.music.error.locked')
 			};
 		}
 		return {
-			text: `§8 ${trackTitle(disc)}\n§r ${trackArtist(disc)}`,
+			text: `${loc_colors.dark_gray} ${trackTitle(disc)}\n${loc_colors.reset} ${trackArtist(disc)}`,
 			icon: disc.icon,
 			run: () => {
 				if (player.hasTag(MUSIC_OFF) || getVolume(player) === 0) return tell(player, 'chat.music.error.off');
@@ -408,7 +423,7 @@ function musicCollection(player, back) {
 			}
 		};
 	});
-	const body = `%menu.music.collection.body\n\n%menu.music.discs §f${owned.length}§7 / ${DISCS.length}`;
+	const body = `%menu.music.collection.body\n\n%menu.music.discs ${loc_colors.white}${owned.length}${loc_colors.material_iron} / ${DISCS.length}`;
 	showMenu(player, '%menu.music.collection.title', body, [...items, backButton(back)], back);
 }
 
@@ -419,9 +434,9 @@ function musicChoose(player, back) {
 	const currentId = nowPlaying(player)?.id;
 	const items = list.map(id => {
 		const track = TRACK[id];
-		const color = id === currentId ? '§2' : '§8';
+		const color = id === currentId ? loc_colors.dark_green : loc_colors.dark_gray;
 		return {
-			text: `${color} ${trackTitle(track)}\n§r ${trackArtist(track)}`,
+			text: `${color} ${trackTitle(track)}\n${loc_colors.reset} ${trackArtist(track)}`,
 			icon: track.icon ?? 'textures/server_icons/note_block',
 			run: () => {
 				if (!playNow(player, id)) return tell(player, 'chat.music.error.off');
@@ -463,14 +478,14 @@ function menuSounds(player, back) {
 
 // ===== Банк и мини-игры =====
 
-export function bank(player) {
+function bank(player) {
 	const reopen = () => bank(player);
-	const body = () => '%menu.bank.welcome\n\n%menu.bank.description\n\n%menu.bank.balance §e' + getScore(player, 'money') + ' §r' + COIN
-		+ '\n%menu.bank.inventory §e' + inventoryCoins(player) + ' §r' + COIN;
+	const body = () => ('%menu.bank.welcome\n\n%menu.bank.description\n\n%menu.bank.balance ' + loc_colors.yellow) + getScore(player, 'money') + (' ' + loc_colors.reset) + COIN
+		+ ('\n%menu.bank.inventory ' + loc_colors.yellow) + inventoryCoins(player) + (' ' + loc_colors.reset) + COIN;
 	return showMenu(player, '%menu.bank.title', body, [
 		{ text: '%menu.bank.deposit', icon: 'textures/items/gold_ingot', run: () => bankExchange(player, true, reopen) },
 		{ text: '%menu.bank.withdraw', icon: 'textures/items/gold_ingot', run: () => bankExchange(player, false, reopen) },
-		{ text: '%menu.bank.transfer', icon: 'textures/server_icons/steve', run: () => bankTransfer(player, reopen) },
+		{ text: '%menu.bank.transfer', icon: 'textures/ui/FriendsIcon', run: () => bankTransfer(player, reopen) },
 		backButton(() => menu(player))
 	]);
 }
@@ -482,7 +497,7 @@ function bankExchange(player, deposit, back) {
 	return showModal(player, form, ([raw]) => {
 		const amount = bankAmount(raw);
 		if (!amount) return exchangeCoins(player, raw, deposit);
-		const summary = '%menu.bank.' + key + '.confirm §e' + amount + ' §r' + COIN + '§7?';
+		const summary = '%menu.bank.' + key + ('.confirm ' + loc_colors.yellow) + amount + (' ' + loc_colors.reset) + COIN + (loc_colors.material_iron + '?');
 		return confirm(player, title, summary, () => exchangeCoins(player, amount, deposit), back);
 	}, back);
 }
@@ -492,7 +507,7 @@ function bankTransfer(player, back) {
 	const names = [...world.getPlayers()].filter(eligible).map(target => target.name);
 	if (!names.length) return tell(player, 'chat.bank.error.no_players');
 	const form = modal('%menu.bank.transfer.title')
-		.dropdown('\n%menu.bank.balance §e' + getScore(player, 'money') + ' §r' + COIN + '\n%menu.bank.player', names, { defaultValueIndex: 0 })
+		.dropdown(('\n%menu.bank.balance ' + loc_colors.yellow) + getScore(player, 'money') + (' ' + loc_colors.reset) + COIN + '\n%menu.bank.player', names, { defaultValueIndex: 0 })
 		.textField('%menu.bank.amount', '%menu.bank.amount_placeholder');
 	return showModal(player, form, ([index, amount]) => {
 		const name = names[index];
@@ -501,14 +516,14 @@ function bankTransfer(player, back) {
 	}, back);
 }
 
-const gameStateLine = (g) => `§8 %menu.games.phase.${g.phase} §r(${g.players.size}/${g.def.maxPlayers})`;
+const gameStateLine = (g) => `${loc_colors.dark_gray} %menu.games.phase.${g.phase} ${loc_colors.reset}(${g.players.size}/${g.def.maxPlayers})`;
 
 export function minigamesMenu(player, back) {
 	const mine = gameOf(player);
 	showMenu(player, '%menu.games.title', mine ? '%menu.games.body.in_game' : '%menu.games.body', [
 		...listGames().map(g => g === mine
-			? { text: `§2 %minigame.${g.def.id}.name\n§2 %menu.games.leave`, run: () => leaveGame(player) }
-			: { text: `§8 %minigame.${g.def.id}.name\n${gameStateLine(g)}`, run: () => joinGame(player, g.def.id) }),
+			? { text: `${loc_colors.dark_green} %minigame.${g.def.id}.name\n${loc_colors.dark_green} %menu.games.leave`, run: () => leaveGame(player) }
+			: { text: `${loc_colors.dark_gray} %minigame.${g.def.id}.name\n${gameStateLine(g)}`, run: () => joinGame(player, g.def.id) }),
 		backButton(back)
 	], back);
 }
@@ -547,7 +562,7 @@ function upgrading(player) {
 	const back = () => menu(player);
 	showMenu(player, '%menu.upgrades.title', '%menu.upgrades.body', [
 		product(player, '%menu.upgrades.button.vip', '300.0K', COIN, 'upgrade/upgrade_vip'),
-		{ text: `%menu.upgrades.button.rebirth\n§8 25 - ${MAX_LEVEL} ${LVL}`, run: () => confirmRebirth(player, () => upgrading(player)) },
+		{ text: `%menu.upgrades.button.rebirth\n${loc_colors.dark_gray} 25 - ${MAX_LEVEL} ${LVL}`, run: () => confirmRebirth(player, () => upgrading(player)) },
 		backButton(back)
 	], back);
 }
@@ -557,8 +572,8 @@ function confirmRebirth(player, back) {
 	if (getScore(player, 'rebirth') >= 5) return tell(player, 'chat.rebirth.error.max');
 	const balance = getScore(player, 'money');
 	const coins = inventoryCoins(player);
-	const body = '%menu.upgrades.rebirth.confirm\n\n%menu.bank.balance §e' + balance + ' §r' + COIN
-		+ '\n%menu.bank.inventory §e' + coins + ' §r' + COIN;
+	const body = ('%menu.upgrades.rebirth.confirm\n\n%menu.bank.balance ' + loc_colors.yellow) + balance + (' ' + loc_colors.reset) + COIN
+		+ ('\n%menu.bank.inventory ' + loc_colors.yellow) + coins + (' ' + loc_colors.reset) + COIN;
 	return confirm(player, '%menu.upgrades.rebirth.title', body, () => {
 		if (getScore(player, 'money') !== balance || inventoryCoins(player) !== coins) return confirmRebirth(player, back);
 		return rebirth(player);

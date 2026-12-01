@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
+import { withColors } from './helpers/color_palette.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const scripts = root + 'behavior_packs/main-addon-shop_for_ore/scripts/';
@@ -21,7 +22,7 @@ function hudRuntime(path, count = 8) {
 		getScore: (p, key) => p.scores[key] ?? 0, isVip: p => p.hasTag('player:vip'), MAX_LEVEL: 40,
 		metricNumbers: n => String(n), run: (p, command) => { commands.push({ player: p.name, command, tick: runtime.time }); return Promise.resolve(runtime.fail ? undefined : {}); }
 	};
-	vm.runInNewContext(source(path), context);
+	vm.runInNewContext(source(path), withColors(context));
 	runtime.advance = async (ticks, update) => {
 		for (let i = 0; i < ticks; i++) {
 			runtime.time++;
@@ -60,7 +61,7 @@ function miningRuntime(path) {
 		MAX_LEVEL: 40, getScore: (_, k) => scores.get(k) ?? 0, isPending: () => false, isBot: () => false,
 		console: { error: msg => assert.fail(msg) },
 	};
-	vm.runInNewContext(source(path), context);
+	vm.runInNewContext(source(path), withColors(context));
 	assert.deepEqual([...schedules.keys()].sort((a, b) => a - b), [5, 20, 500]);
 	for (const y of [-105, -64, 321]) { player.location.y = y; schedules.get(5)(); }
 	assert.equal(slots.get(5), dirt);

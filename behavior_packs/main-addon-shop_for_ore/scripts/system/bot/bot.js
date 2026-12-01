@@ -17,7 +17,7 @@
 // Победы и смерти бота в статистику и достижения не идут (achievements.js, minigames.js).
 
 import { world, system } from '@minecraft/server';
-import { run, findPlayer, getScore, isPending, isBot } from '../../utils.js';
+import { run, findPlayer, getScore, isPending, isBot, loc_colors } from '../../utils.js';
 import { getBot, spawnBot, removeBot, onBotSpawned, onBotRemoved } from './spawnbot.js';
 import { isAir, isSolid } from '../security/anticheat_checks.js';
 import { freezePlayer, unfreezePlayer } from '../security/freeze.js';
@@ -573,7 +573,7 @@ function guideStep(bot) {
 	if (dist(bot.location, player.location) > 4 || tick < guide.at) return;
 	guide.step++;
 	safe(() => bot.lookAtEntity(player));
-	const rawtext = [{ text: ' §8[' }, { translate: 'role.tag.bot' }, { text: `§r§8]§r §f${bot.name}  §f` },
+	const rawtext = [{ text: (' ' + loc_colors.dark_gray + '[') }, { translate: 'role.tag.bot' }, { text: `${loc_colors.reset}${loc_colors.dark_gray}]${loc_colors.reset} ${loc_colors.white}${bot.name}  ${loc_colors.white}` },
 		{ translate: `bot.guide.${guide.step}`, with: [player.name, bot.name] }];
 	run(player, `tellraw @s ${JSON.stringify({ rawtext })}`);
 	run(player, 'playsound random.pop @s');

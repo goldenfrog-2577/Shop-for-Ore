@@ -5,21 +5,21 @@
 // Раз в секунду.
 
 import { world, system } from '@minecraft/server';
-import { getScore, isVip, MAX_LEVEL } from '../../utils.js';
+import { getScore, isVip, MAX_LEVEL, loc_colors } from '../../utils.js';
 
-export const VIP_RANK = 'rank:§aVIP';
+export const VIP_RANK = ('rank:' + loc_colors.green + 'VIP');
 const LEVEL_GLYPH = '\ue153';
 const CHECK_TICKS = 20;
 
 /** Служебный префикс: уровень (и старый, без значка) или VIP. Их не показывает и не снимает !prefix. */
-export const LEVEL_RANK_RE = /^rank:(§r\d+\ue153?|§aVIP)$/;
+export const LEVEL_RANK_RE = new RegExp(`^rank:(${loc_colors.reset}\\d+${LEVEL_GLYPH}?|${loc_colors.green}VIP)$`);
 
 /** Какой префикс должен быть у игрока: VIP, уровень 1–40 или никакого (нет уровня). */
 export function rankTagOf(player) {
 	if (isVip(player)) return VIP_RANK;
 	const level = getScore(player, 'lvl');
 	if (level < 1 || level > MAX_LEVEL) return undefined;
-	return `rank:§r${level}${LEVEL_GLYPH}`;
+	return `rank:${loc_colors.reset}${level}${LEVEL_GLYPH}`;
 }
 
 /** Поставить нужный префикс и снять остальные служебные. */

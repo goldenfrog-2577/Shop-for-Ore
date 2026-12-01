@@ -6,8 +6,8 @@
 // не продаются тем, у кого этой роли нет (colorAllowed). Смотреть Косметику может каждый, покупать — только VIP (тег player:vip);
 // купленное раньше (например, до ребитха) выбирается и без VIP, кроме частиц при продаже — они действуют только у VIP.
 
-import { world, system } from '@minecraft/server';
-import { CHAT_COLORS, getChatColor, setChatColor, colorAllowed, getScore, metricNumbers, run, tell, isVip } from '../utils.js';
+import { world, system, MolangVariableMap } from '@minecraft/server';
+import { CHAT_COLORS, getChatColor, setChatColor, colorAllowed, getScore, metricNumbers, run, tell, isVip, loc_colors, locColor } from '../utils.js';
 import { showMenu, backButton } from './common/forms.js';
 
 const VIP_COIN = '';
@@ -48,7 +48,7 @@ const SELL_FLAG = 'fx:sell';   // есть — autosale не показывае�
 
 const owns = (player, kind, id) => player.hasTag(`cosmetic:${kind}:${id}`);
 const coins = (player) => getScore(player, 'vip_coins');
-const price = (n) => `§8${metricNumbers(n)} ${VIP_COIN}`;
+const price = (n) => `${loc_colors.dark_gray}${metricNumbers(n)} ${VIP_COIN}`;
 
 /** Выбранные частицы ('trail' | 'death' | 'sell') или undefined. */
 export function getFx(player, kind) {
@@ -120,15 +120,17 @@ function colorMenu(player, kind, back) {
 	const current = getChatColor(player, kind);
 	const choose = (id) => () => {
 		const code = CHAT_COLORS[id];
-		if (!owns(player, kind, code) && !buy(player, kind, code, COLOR_PRICE[kind], `§${code}■`, `color.${id}`)) return;
+		const color = locColor(code);
+		if (!owns(player, kind, code) && !buy(player, kind, code, COLOR_PRICE[kind], `${color}■`, `color.${id}`)) return;
 		setChatColor(player, kind, code);
-		tell(player, `chat.shop.cosmetics.selected.${kind}`, { text: `§${code}■` }, { translate: `color.${id}` });
+		tell(player, `chat.shop.cosmetics.selected.${kind}`, { text: `${color}■` }, { translate: `color.${id}` });
 	};
 	showMenu(player, `%menu.shop.cosmetics.${kind}.title`, body(player, kind), [
 		{ text: '%menu.shop.cosmetics.reset', icon: 'textures/ui/refresh_light', run: () => { setChatColor(player, kind, undefined); tell(player, `chat.shop.cosmetics.reset.${kind}`); } },
 		...ids.map(id => {
 			const code = CHAT_COLORS[id];
-			return { text: `§${code}■§r %color.${id}\n${state(current === `§${code}`, owns(player, kind, code), COLOR_PRICE[kind])}`, run: choose(id) };
+			const color = locColor(code);
+			return { text: `${color}■${loc_colors.reset} %color.${id}\n${state(current === color, owns(player, kind, code), COLOR_PRICE[kind])}`, run: choose(id) };
 		}),
 		backButton(back)
 	], back);
@@ -150,7 +152,7 @@ function fxMenu(player, kind, back) {
 		tell(player, `chat.shop.cosmetics.selected.${kind}`, { translate: `cosmetics.${kind}.${e.id}` });
 		// Показать сразу, как это выглядит
 		if (kind === 'death') burst(player.dimension, player.location, e.particle);
-		else run(player, `particle ${e.particle} ~ ~1 ~`);
+		else particleAt(player.dimension, player.location.x, player.location.y + 1, player.location.z, e.particle);
 	};
 	showMenu(player, `%menu.shop.cosmetics.${kind}.title`, body(player, kind), [
 		{ text: '%menu.shop.cosmetics.off', icon: 'textures/ui/cancel', run: () => { setFx(player, kind, undefined); tell(player, `chat.shop.cosmetics.off.${kind}`); } },
@@ -159,8 +161,28 @@ function fxMenu(player, kind, back) {
 	], back);
 }
 
-const at = (v) => v.toFixed(2);
-const particleAt = (dim, x, y, z, id) => run(dim, `particle ${id} ${at(x)} ${at(y)} ${at(z)}`);
+// Ванильным note_particle, soul_particle и dragon_breath_lingering переменные обычно передаёт сама игра (цвет ноты,
+// направление, размер облака). /particle их не передаёт — в ContentLog тысячами шли ошибки Molang. Поэтому частицы
+// косметики идут через spawnParticle со своими переменными (значения — по ванильным particles/*.json)
+const NOTE_COLORS = [[1, 0.25, 0.25], [1, 0.75, 0.2], [0.35, 1, 0.35], [0.3, 0.75, 1], [0.8, 0.4, 1]];
+function particleVars(id) {
+	const vars = new MolangVariableMap();
+	if (id === 'minecraft:note_particle') {
+		const [red, green, blue] = NOTE_COLORS[Math.floor(Math.random() * NOTE_COLORS.length)];
+		vars.setColorRGB('variable.note_color', { red, green, blue });
+	} else if (id === 'minecraft:soul_particle') {
+		vars.setVector3('variable.direction', { x: 0, y: 1, z: 0 });
+	} else if (id === 'minecraft:dragon_breath_lingering') {
+		vars.setFloat('variable.cloud_lifetime', 0.5);
+		vars.setFloat('variable.cloud_radius', 1.5);
+		vars.setFloat('variable.particle_multiplier', 2);
+	}
+	return vars;
+}
+const particleAt = (dim, x, y, z, id) => {
+	// Точка в незагруженном чанке — частицу просто не показываем
+	try { dim.spawnParticle(id, { x, y, z }, particleVars(id)); } catch { }
+};
 
 // --- Частицы вокруг игрока: только в движении — след там, где игрок только что был (на уровне пояса) ---
 // Стоит на месте (АФК) — частиц нет. Не у невидимых (!invis), замороженных и бота

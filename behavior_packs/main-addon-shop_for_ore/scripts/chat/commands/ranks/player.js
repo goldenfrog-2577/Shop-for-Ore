@@ -3,7 +3,7 @@
 // runChatCommand в chat/commands/commands.js; return — команда выполнена или отказ уже сообщён игроку.
 
 import { world } from '@minecraft/server';
-import { commandsList, tell, hasRole, run, WARPS, warpAllowed, tellText, muteMinutesLeft, getScore, isVip, transferMoney, findPlayer, getRole, getWarns, ROLES, RULES_COUNT, emotesList, emotes } from '../../../utils.js';
+import { commandsList, tell, hasRole, run, WARPS, warpAllowed, tellText, muteMinutesLeft, getScore, isVip, transferMoney, findPlayer, getRole, getWarns, ROLES, RULES_COUNT, emotesList, emotes, loc_colors } from '../../../utils.js';
 import { isJailed, tellJailed } from '../../../system/security/jail.js';
 import { combatSecondsLeft, teleportToArena } from '../../../system/combat/pvp.js';
 import { bossBusy, mmss } from '../../../system/boss/boss.js';
@@ -53,7 +53,7 @@ const EMOTES_PER_ROW = 3;
 
 /** Строки сетки эмодзи: «значок :имя:», дополненные пробелами до общей ширины колонки. */
 export function emoteGrid() {
-	const cells = emotesList.map(e => ({ text: `§f${e.symbol} §7${e.name}`, width: textWidth(`${e.symbol} ${e.name}`) }));
+	const cells = emotesList.map(e => ({ text: `${loc_colors.white}${e.symbol} ${loc_colors.material_iron}${e.name}`, width: textWidth(`${e.symbol} ${e.name}`) }));
 	const column = Math.max(...cells.map(c => c.width)) + 4;
 	const rows = [];
 	for (let i = 0; i < cells.length; i += EMOTES_PER_ROW) {
@@ -123,7 +123,7 @@ export const PLAYER_COMMANDS = {
 		}
 		// Каждый видит только команды своей роли и ниже — сплошным списком в порядке commandsList
 		const lines = commandsList.filter(cmd => hasRole(player, cmd.role)).map(cmd => ({
-			rawtext: [{ text: `§f${cmd.command} - ` }, { translate: cmd.description.slice(1) }]
+			rawtext: [{ text: `${loc_colors.white}${cmd.command} - ` }, { translate: cmd.description.slice(1) }]
 		}));
 		// Подсказка про селекторы вместо ника (chat/commands/selectors.js)
 		lines.push({ translate: 'chat.help.selectors' });
@@ -139,7 +139,7 @@ export const PLAYER_COMMANDS = {
 			const labels = available.map(w => `!warp ${w.id}`);
 			const padding = columnPadding(labels);
 			const lines = available.map((w, i) => ({
-				rawtext: [{ text: `§f${labels[i]}${padding[i]} §8- ` }, { translate: `warp.${w.id}` }]
+				rawtext: [{ text: `${loc_colors.white}${labels[i]}${padding[i]} ${loc_colors.dark_gray}- ` }, { translate: `warp.${w.id}` }]
 			}));
 			tellList(player, { translate: 'chat.cmd.warp.header' }, lines);
 			return;

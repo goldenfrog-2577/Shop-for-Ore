@@ -7,6 +7,7 @@
 ## --- Кому выдать кирку (тег sys:pick_update) ---
 scoreboard players add @a pick 0
 execute as @a unless score @s pick = @s lvl run tag @s add sys:pick_update
+
 # Нужной кирки нет в слоте 1 — выдать заново. Шахта и Незер (1–25):
 tag @a[scores={lvl=1..1},hasitem={item=stick,location=slot.hotbar,slot=0,quantity=0}] add sys:pick_update
 tag @a[scores={lvl=2..2},hasitem={item=wooden_pickaxe,location=slot.hotbar,slot=0,quantity=0}] add sys:pick_update
@@ -14,6 +15,7 @@ tag @a[scores={lvl=3..7},hasitem={item=stone_pickaxe,location=slot.hotbar,slot=0
 tag @a[scores={lvl=8..12},hasitem={item=iron_pickaxe,location=slot.hotbar,slot=0,quantity=0}] add sys:pick_update
 tag @a[scores={lvl=13..14},hasitem={item=diamond_pickaxe,location=slot.hotbar,slot=0,quantity=0}] add sys:pick_update
 tag @a[scores={lvl=15..},hasitem={item=netherite_pickaxe,location=slot.hotbar,slot=0,quantity=0}] add sys:pick_update
+
 # Ранее выданные кирки Пещеры обновляем один раз, в том числе после входа в мир.
 tag @a[tag=!sys:pick_cumulative,scores={lvl=26..}] add sys:pick_update
 # В сплифе в этом слоте лопата (scripts/system/spleef.js) — кирку не выдаём, её вернут после игры
@@ -22,8 +24,7 @@ tag @a[tag=game:spleef] remove sys:pick_update
 tag @a[tag=zone:tir] remove sys:pick_update
 
 ## --- Выдача ---
-# Кирка уровня: что она может ломать (can_destroy). Аметист VIP-шахты (amethyst_cluster) — у каждой: VIP покупается
-# с 40 уровня и остаётся после ребитха, а на VIP-остров пускает только тег player:vip (system/system)
+# Кирка уровня: что она может ломать (can_destroy). Аметист VIP-шахты (amethyst_cluster) — у каждой: VIP покупается с 40 уровня и остаётся после ребитха, а на VIP-остров пускает только тег player:vip (system/system)
 replaceitem entity @a[tag=sys:pick_update,scores={lvl=1..1}] slot.hotbar 0 stick 1 0 {"minecraft:can_destroy":{"blocks":["dirt","amethyst_cluster"]},"minecraft:item_lock":{"mode":"lock_in_slot"},"minecraft:keep_on_death":{}}
 replaceitem entity @a[tag=sys:pick_update,scores={lvl=2..2}] slot.hotbar 0 wooden_pickaxe 1 0 {"minecraft:can_destroy":{"blocks":["dirt","stone","amethyst_cluster"]},"minecraft:item_lock":{"mode":"lock_in_slot"},"minecraft:keep_on_death":{}}
 replaceitem entity @a[tag=sys:pick_update,scores={lvl=3..4}] slot.hotbar 0 stone_pickaxe 1 0 {"minecraft:can_destroy":{"blocks":["dirt","stone","coal_ore","amethyst_cluster"]},"minecraft:item_lock":{"mode":"lock_in_slot"},"minecraft:keep_on_death":{}}

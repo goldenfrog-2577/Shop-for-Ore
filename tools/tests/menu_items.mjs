@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { withColors } from './helpers/color_palette.mjs';
 
 const bp = new URL('../../behavior_packs/main-addon-shop_for_ore/', import.meta.url);
 // These items must be exposed to the client as well as constructible through ItemStack.
@@ -17,6 +18,8 @@ for (const [file, category] of [
 }
 const source = fs.readFileSync(new URL('scripts/menu/main_menu.js', bp), 'utf8');
 const slots = Array(36);
+const tags = new Set();
+let fallback = 0;
 const inventory = {
 	size: slots.length,
 	getItem: slot => slots[slot],
@@ -31,7 +34,7 @@ const inventory = {
 class ItemStack {
 	constructor(typeId) { this.typeId = typeId; }
 }
-const player = { id: 'miner', isValid: true, hasTag: () => false, getComponent: () => ({ container: inventory }) };
+const player = { id: 'miner', isValid: true, hasTag: tag => tags.has(tag), removeTag: tag => tags.delete(tag), getComponent: () => ({ container: inventory }) };
 const listeners = {};
 const callbacks = ['playerSpawn', 'playerLeave', 'playerInventoryItemChange'];
 const afterEvents = Object.fromEntries(callbacks.map(event => [event, {
@@ -39,12 +42,12 @@ const afterEvents = Object.fromEntries(callbacks.map(event => [event, {
 }]));
 let poll;
 const context = {
-	world: { afterEvents, getAllPlayers: () => [player] },
+	world: { afterEvents, getAllPlayers: () => [player], scoreboard: { getObjective: () => ({ getScore: () => fallback }) } },
 	system: { runInterval(callback, ticks) { assert.equal(ticks, 20); poll = callback; } },
 	ItemStack, ItemLockMode: { slot: 'slot' }, isBot: () => false, hasRole: () => player.staff,
 	tell() {}, RULES_COUNT: 1
 };
-vm.runInNewContext(source.replace(/^import .*$/gm, '').replace(/^export /gm, ''), context);
+vm.runInNewContext(source.replace(/^import .*$/gm, '').replace(/^export /gm, ''), withColors(context));
 const server = 'server:menu', admin = 'server:admin_menu';
 listeners.playerSpawn({ player });
 assert.equal(slots[8].typeId, server);
@@ -87,3 +90,20 @@ poll();
 assert.equal(slots[7].lockMode, 'slot');
 assert.equal(slots[20], occupied);
 assert.equal(slots.filter(i => i?.typeId === admin).length, 1);
+
+slots.fill(undefined);
+const borrowedCompass = new ItemStack('minecraft:compass');
+borrowedCompass.keepOnDeath = true;
+borrowedCompass.lockMode = 'slot';
+slots[7] = borrowedCompass;
+tags.add('sys:fb_compass');
+tags.add('sys:fb_slot_7');
+fallback = 1;
+poll();
+assert.equal(slots[7], borrowedCompass, 'menu synchronization must not move a tracked fallback compass');
+assert.ok(slots.some(item => item?.typeId === admin), 'admin menu remains available in a safe slot');
+fallback = 0;
+poll();
+assert.equal(slots[7].typeId, admin, 'admin menu returns to its slot after fallback cleanup');
+assert.ok(!slots.includes(borrowedCompass), 'fallback compass is removed from the inventory');
+assert.ok(!tags.has('sys:fb_compass') && !tags.has('sys:fb_slot_7'), 'fallback tracking tags are cleared');

@@ -1,6 +1,7 @@
 // Хранитель+ (scripts/system/boss/boss.js, system/bot/bot.js, !top, ui/hud_screen.json): бот в отряде,
 // победы и лучшее время в топе, свой босс-бар в стиле скалка.
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
+import { readCommands } from './helpers/color_palette.mjs';
 const root = new URL('../../', import.meta.url);
 const bp = new URL('behavior_packs/main-addon-shop_for_ore/', root), rp = new URL('resource_packs/main-rp-shop_for_ore/', root);
 const read = (base, p) => fs.readFileSync(new URL(p, base), 'utf8');
@@ -101,7 +102,8 @@ assert.match(setup, /scoreboard objectives add stat_win_boss dummy\nscoreboard o
 assert.match(read(bp, 'functions/system/timers.mcfunction'), /matches \.\.10 run function system\/setup/);
 const admin = read(bp, 'scripts/menu/admin/admin_menu.js');
 assert.match(admin, /top_boss'.*runChatCommand\(player, 'top', \['boss'\]\)/); assert.match(admin, /top_boss_time'.*\['boss_time'\]/);
-assert.match(read(bp, 'scripts/utils.js'), /§fboss§8\/§fboss_time§7>/);
+const topCommand = readCommands().find(({ command }) => command.startsWith('!top '))?.command;
+assert.ok(topCommand?.includes('§fboss§8/§fboss_time§i>'));
 for (const l of ['ru_RU', 'en_US', 'uk_UA', 'es_ES']) {
 	const t = read(rp, `texts/${l}.lang`);
 	for (const k of ['chat.cmd.top.header.boss', 'chat.cmd.top.header.boss_time', 'admin.server.button.top_boss', 'admin.server.button.top_boss_time'])

@@ -45,6 +45,11 @@ export const MODERATION_COMMANDS = {
 				tell(player, 'chat.cmd.error.offline', kickTarget);
 				return;
 			}
+			// Бота не кикнуть командой kick — убрать его можно через меню админа
+			if (target.hasTag('role:bot')) {
+				tell(player, 'chat.cmd.error.bot');
+				return;
+			}
 			// Выгнать можно только игрока с ролью ниже своей (владелец — любого, кроме себя)
 			if (target.name !== player.name && getRole(player) !== 'owner' && hasRole(target, getRole(player))) {
 				tell(player, 'chat.cmd.error.role', target.name);
@@ -96,11 +101,11 @@ export const MODERATION_COMMANDS = {
 			tell(player, 'chat.cmd.error.offline', args[0]);
 			return;
 		}
-		if (!canPunish(player, target)) return;
 		if (target.hasTag('role:bot')) {
-			tell(player, 'chat.cmd.error.self');
+			tell(player, 'chat.cmd.error.bot');
 			return;
 		}
+		if (!canPunish(player, target)) return;
 		// Перебить срок, назначенный старшей ролью, нельзя
 		if (isJailed(target) && !canLift(player, target, 'jail')) return;
 		// Из мини-игры — сначала выйти (иначе игра ждала бы его до конца)

@@ -8,7 +8,7 @@
 // функции shop/enchants/*, цены и максимумы — там же (здесь только для показа).
 
 import { EnchantmentTypes } from '@minecraft/server';
-import { getScore, shopBalance, metricNumbers, run, tell } from '../utils.js';
+import { getScore, shopBalance, metricNumbers, run, tell, loc_colors } from '../utils.js';
 import { showMenu, backButton } from './common/forms.js';
 
 // id — идентификатор зачарования, name — ванильный ключ перевода (переводится на языке игрока)
@@ -31,6 +31,12 @@ export const ITEM_ENCHANTS = [
 	{ id: 'multishot', name: 'enchantment.crossbowMultishot', max: 1, price: 20000 },
 	{ id: 'piercing', name: 'enchantment.crossbowPiercing', max: 4, price: 5000 },
 	{ id: 'quick_charge', name: 'enchantment.crossbowQuickCharge', max: 3, price: 6000 },
+	// Булава (1.21+)
+	{ id: 'breach', name: 'enchantment.breach', max: 4, price: 8000 },
+	{ id: 'density', name: 'enchantment.density', max: 5, price: 10000 },
+	{ id: 'wind_burst', name: 'enchantment.wind_burst', max: 3, price: 15000 },
+	// Копьё (1.26+)
+	{ id: 'lunge', name: 'enchantment.lunge', max: 3, price: 10000 },
 	// Общие: щит берёт только эти два
 	{ id: 'unbreaking', name: 'enchantment.durability', max: 3, price: 4000 },
 	{ id: 'mending', name: 'enchantment.mending', max: 1, price: 40000 }
@@ -67,6 +73,7 @@ const itemIcon = (typeId) => shortId(typeId) === 'shield' ? undefined
 
 // Коллекционные головы уже зачарованы у VIP-торговца и не входят в ассортимент чар.
 const MOB_HEADS = new Set(['skull', 'skeleton_skull', 'wither_skull', 'wither_skeleton_skull', 'zombie_head', 'player_head', 'creeper_head', 'dragon_head', 'piglin_head']);
+const failedEnchantmentChecks = new Set();
 
 /**
  * Что можно купить для предмета: [{ e, level (текущий), next (или undefined, если максимум) }].
@@ -84,7 +91,17 @@ export function optionsFor(item) {
 		if (!type) continue;
 		const level = list.getEnchantment(type)?.level ?? 0;
 		if (level > 0) out.push({ e, level, next: level >= e.max ? undefined : level + 1 });
-		else if (list.canAddEnchantment({ type, level: 1 })) out.push({ e, level: 0, next: 1 });
+		else {
+			try {
+				if (list.canAddEnchantment({ type, level: 1 })) out.push({ e, level: 0, next: 1 });
+			} catch (error) {
+				const key = `${item.typeId}:${e.id}`;
+				if (!failedEnchantmentChecks.has(key)) {
+					failedEnchantmentChecks.add(key);
+					console.warn(`[Shop for Ore] Cannot check ${e.id} on ${item.typeId}: ${error}`);
+				}
+			}
+		}
 	}
 	return out;
 }
@@ -128,7 +145,7 @@ export const PICKAXE_ENCHANTS = [
 	{ id: 'fortune', name: 'enchantment.lootBonusDigger', max: 3, price: 8000 }
 ];
 
-const coin = (n) => `§8${metricNumbers(n)} \ue152`;
+const coin = (n) => `${loc_colors.dark_gray}${metricNumbers(n)} \ue152`;
 const levelText = (name, level) => `%${name} %enchantment.level.${level}`;
 const buyButton = (name, current, max, price) => current >= max
 	? `${levelText(name, current)}\n%menu.shop.item_enchants.max`
@@ -137,7 +154,7 @@ const buyButton = (name, current, max, price) => current >= max
 /** Магазин → Зачарования: что зачаровать. back — в Магазин. */
 export function enchantsMenu(player, back) {
 	const again = () => enchantsMenu(player, back);
-	const pick = PICKAXE_ENCHANTS.map(e => `%${e.name} §8${Math.min(getScore(player, e.id), e.max)}/${e.max}`).join(' §8· ');
+	const pick = PICKAXE_ENCHANTS.map(e => `%${e.name} ${loc_colors.dark_gray}${Math.min(getScore(player, e.id), e.max)}/${e.max}`).join((' ' + loc_colors.dark_gray + '· '));
 	showMenu(player, '%menu.shop.enchants.title', () => shopBalance(player, '%menu.shop.enchants.body\n%menu.shop.enchants.body2'), [
 		{ text: `%menu.shop.enchants.button.pickaxe\n${pick}`, icon: 'textures/items/diamond_pickaxe', run: () => pickaxeMenu(player, again) },
 		...enchantableItems(player).map(({ slot, item }) => ({
