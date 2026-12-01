@@ -1110,6 +1110,7 @@ ach.void.desc=Fall into the void — the server will catch you
 ach.boss.name=Quiet as a Mouse
 ach.boss.desc=Defeat the Warden in the Ancient City arena
 ach.item.golden_apple=Golden Apple
+ach.reward.and={{loc:material_iron}}&
 ach.item.enchanted_golden_apple=Enchanted Golden Apple
 ach.item.netherite_ingot=Netherite Ingot
 ach.item.totem_of_undying=Totem of Undying

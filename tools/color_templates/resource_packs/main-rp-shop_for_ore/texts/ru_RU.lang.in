@@ -1110,6 +1110,7 @@ ach.void.desc=Упасть в бездну — сервер подхватит
 ach.boss.name=Тише мыши
 ach.boss.desc=Победить Хранителя на арене Древнего города
 ach.item.golden_apple=Золотое яблоко
+ach.reward.and={{loc:material_iron}}и
 ach.item.enchanted_golden_apple=Зачарованное золотое яблоко
 ach.item.netherite_ingot=Незеритовый слиток
 ach.item.totem_of_undying=Тотем бессмертия

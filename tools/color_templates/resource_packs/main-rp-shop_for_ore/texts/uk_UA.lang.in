@@ -1110,6 +1110,7 @@ ach.void.desc=Впасти в безодню — сервер підхопить
 ach.boss.name=Тихіше миші
 ach.boss.desc=Перемогти Стража на арені Стародавнього міста
 ach.item.golden_apple=Золоте яблуко
+ach.reward.and={{loc:material_iron}}і
 ach.item.enchanted_golden_apple=Зачароване золоте яблуко
 ach.item.netherite_ingot=Незеритовий злиток
 ach.item.totem_of_undying=Тотем безсмертя

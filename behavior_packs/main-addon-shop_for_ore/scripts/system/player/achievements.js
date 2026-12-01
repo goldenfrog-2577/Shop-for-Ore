@@ -99,13 +99,16 @@ const LOOT = 'loot:';
 const itemName = (id) => id.startsWith(LOOT) ? id.slice(id.lastIndexOf('/') + 1) : id;
 
 export function rewardText(reward) {
-	const parts = [];
-	const add = (...p) => { if (parts.length) parts.push({ text: (loc_colors.material_iron + ', ') }); parts.push(...p); };
+	// Перечисление: «A, B и C» (en — «A, B & C»): союз — ключ ach.reward.and, пробелы — вокруг него
+	const items = [];
+	const add = (...p) => items.push(p);
 	if (reward.money) add({ text: `${loc_colors.yellow}+${reward.money} ${loc_colors.white}${COIN}` });
 	if (reward.vip_coins) add({ text: `${loc_colors.yellow}+${reward.vip_coins} ${loc_colors.white}${VIP_COIN}` });
 	if (reward.xp) add({ text: `${loc_colors.yellow}+${reward.xp} ${loc_colors.white}${XP}` });
 	for (const [id, n] of reward.items ?? []) add({ text: `${loc_colors.yellow}${n}× ${loc_colors.white}` }, { translate: `ach.item.${itemName(id)}` });
-	return parts;
+	return items.flatMap((p, i) => i === 0 ? p
+		: i < items.length - 1 ? [{ text: (loc_colors.material_iron + ', ') }, ...p]
+			: [{ text: (loc_colors.material_iron + ' ') }, { translate: 'ach.reward.and' }, { text: ' ' }, ...p]);
 }
 
 function giveReward(player, reward) {
