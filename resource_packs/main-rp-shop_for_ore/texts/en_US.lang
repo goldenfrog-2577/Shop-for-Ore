@@ -485,7 +485,7 @@ chat.help.freeze=§iFreezes a player in place, even mid-air: no menu and no tele
 chat.help.unfreeze=§iUnfreezes a player (if the role that froze them is not above yours)
 chat.help.cps=§iA player's clicks per second now and the max over 10 seconds — autoclicker check
 chat.help.ac=§iAnti-cheat: violation points of a player; without a name — mode and suspicious players
-chat.help.tp=§iTeleport to an online player or to coordinates
+chat.help.tp=§iTeleport to an online player, a player to a player, or to coordinates (also in another dimension)
 chat.help.tphere=§iTeleports a player to you
 chat.help.wipe=§iResets every player's progress, even offline; first shows what will be reset
 chat.help.resetoffline=§iResets §call§i tags and scores of players who are §coffline§i (role and password too — they will register again). Online players are untouched; shows a summary first
@@ -1015,11 +1015,13 @@ warp.tir=Shooting range
 warp.boss=Warden Arena
 warp.vip=VIP location
 warp.cmd=CMD Zone
-chat.cmd.tp.use=§r §iCMD §8» §iUsage: §e!tp§i <player> or §e!tp§i <x> <y> <z> (~ means relative to you)
+chat.cmd.tp.use=§r §iCMD §8» §iUsage: §e!tp§i <player>, §e!tp§i <player> <to: player> or §e!tp§i <x> <y> <z> [overworld|nether|the_end] (~ means relative to you)
 chat.cmd.tphere.use=§r §iCMD §8» §iUsage: §e!tphere§i <player>
 chat.cmd.tp.to=§r §iCMD §8» §iYou were teleported to §f%1$s
 chat.cmd.tp.coords=§r §iCMD §8» §iYou were teleported to §e%1$s
 chat.cmd.tp.done=§r §iCMD §8» §iTeleported §f%1$s§r§i to you
+chat.cmd.tp.other=§r §iCMD §8» §iTeleported §f%1$s§r§i to §f%2$s
+chat.cmd.tp.error.locked=§r §l§cERROR!§r §8» §iPlayer §f%1$s§r§i can't be teleported right now: jailed or frozen
 
 ## --- ACHIEVEMENTS ---
 ##   menu.achievements.*, ach.*, chat.ach.*, chat.cmd.achievement.*

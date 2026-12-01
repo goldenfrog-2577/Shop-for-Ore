@@ -485,7 +485,7 @@ chat.help.freeze={{loc:material_iron}}Congela a un jugador en su sitio, incluso 
 chat.help.unfreeze={{loc:material_iron}}Descongela a un jugador (si el rol que lo congeló no es superior al tuyo)
 chat.help.cps={{loc:material_iron}}Clics por segundo de un jugador ahora y el máximo en 10 segundos: control de autoclicker
 chat.help.ac={{loc:material_iron}}Anticheat: puntos de infracción de un jugador; sin nombre — modo y jugadores sospechosos
-chat.help.tp={{loc:material_iron}}Teletransporte a un jugador conectado o a unas coordenadas
+chat.help.tp={{loc:material_iron}}Teletransporte a un jugador conectado, de un jugador a otro o a unas coordenadas (también en otra dimensión)
 chat.help.tphere={{loc:material_iron}}Teletransporta a un jugador hacia ti
 chat.help.wipe={{loc:material_iron}}Reinicia el progreso de todos, incluso de los desconectados; antes muestra qué se reiniciará
 chat.help.resetoffline={{loc:material_iron}}Reinicia {{loc:red}}todas{{loc:material_iron}} las etiquetas y puntuaciones de los jugadores {{loc:red}}desconectados{{loc:material_iron}} (rol y contraseña incluidos: tendrán que registrarse de nuevo). Los conectados no se tocan; primero muestra un resumen
@@ -1015,11 +1015,13 @@ warp.tir=Galería de tiro
 warp.boss=Arena del Custodio
 warp.vip=Zona VIP
 warp.cmd=CMD Zone
-chat.cmd.tp.use={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Uso: {{loc:yellow}}!tp{{loc:material_iron}} <jugador> o {{loc:yellow}}!tp{{loc:material_iron}} <x> <y> <z> (~ — relativo a ti)
+chat.cmd.tp.use={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Uso: {{loc:yellow}}!tp{{loc:material_iron}} <jugador>, {{loc:yellow}}!tp{{loc:material_iron}} <jugador> <destino: jugador> o {{loc:yellow}}!tp{{loc:material_iron}} <x> <y> <z> [overworld|nether|the_end] (~ — relativo a ti)
 chat.cmd.tphere.use={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Uso: {{loc:yellow}}!tphere{{loc:material_iron}} <jugador>
 chat.cmd.tp.to={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Fuiste teletransportado a {{loc:white}}%1$s
 chat.cmd.tp.coords={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Te teletransportaste a {{loc:yellow}}%1$s
 chat.cmd.tp.done={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}{{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} teletransportado hacia ti
+chat.cmd.tp.other={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}{{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} teletransportado hacia {{loc:white}}%2$s
+chat.cmd.tp.error.locked={{loc:reset}} {{loc:bold}}{{loc:red}}ERROR!{{loc:reset}} {{loc:dark_gray}}» {{loc:material_iron}}Ahora no se puede teletransportar a {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}}: está en la cárcel o congelado
 
 ## --- LOGROS ---
 ##   menu.achievements.*, ach.*, chat.ach.*, chat.cmd.achievement.*

@@ -485,7 +485,7 @@ chat.help.freeze={{loc:material_iron}}Заморожує гравця на мі�
 chat.help.unfreeze={{loc:material_iron}}Розморожує гравця (якщо роль, що заморозила, не вища за твою)
 chat.help.cps={{loc:material_iron}}Як часто гравець б’є зараз і максимум за 10 секунд — перевірка на автоклікер
 chat.help.ac={{loc:material_iron}}Античит: очки порушень гравця, без ніка — режим і підозрілі гравці
-chat.help.tp={{loc:material_iron}}Телепорт до гравця в мережі або в точку за координатами
+chat.help.tp={{loc:material_iron}}Телепорт до гравця в мережі, гравця до гравця або в точку за координатами (можна в іншому вимірі)
 chat.help.tphere={{loc:material_iron}}Телепорт гравця до тебе
 chat.help.wipe={{loc:material_iron}}Скидає прогрес усіх гравців, навіть не в мережі; спочатку покаже, що скинеться
 chat.help.resetoffline={{loc:material_iron}}Скидає {{loc:red}}всі{{loc:material_iron}} теги й рахунки гравцям {{loc:red}}не в мережі{{loc:material_iron}} (роль і пароль теж — доведеться реєструватися знову). Хто в мережі — не зачіпається; спочатку покаже зведення
@@ -1015,11 +1015,13 @@ warp.tir=Тир
 warp.boss=Арена Стража
 warp.vip=VIP-локація
 warp.cmd=CMD Zone
-chat.cmd.tp.use={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Використання: {{loc:yellow}}!tp{{loc:material_iron}} <гравець> або {{loc:yellow}}!tp{{loc:material_iron}} <x> <y> <z> (можна ~ — відносно себе)
+chat.cmd.tp.use={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Використання: {{loc:yellow}}!tp{{loc:material_iron}} <гравець>, {{loc:yellow}}!tp{{loc:material_iron}} <гравець> <куди: гравець> або {{loc:yellow}}!tp{{loc:material_iron}} <x> <y> <z> [overworld|nether|the_end] (можна ~ — відносно себе)
 chat.cmd.tphere.use={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Використання: {{loc:yellow}}!tphere{{loc:material_iron}} <гравець>
 chat.cmd.tp.to={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Тебе телепортовано до гравця {{loc:white}}%1$s
 chat.cmd.tp.coords={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Тебе телепортовано в точку {{loc:yellow}}%1$s
 chat.cmd.tp.done={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Гравця {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} телепортовано до тебе
+chat.cmd.tp.other={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Гравця {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} телепортовано до {{loc:white}}%2$s
+chat.cmd.tp.error.locked={{loc:reset}} {{loc:bold}}{{loc:red}}ERROR!{{loc:reset}} {{loc:dark_gray}}» {{loc:material_iron}}Гравця {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} зараз не можна телепортувати: він у в’язниці або заморожений
 
 ## --- ДОСЯГНЕННЯ ---
 ##   menu.achievements.*, ach.*, chat.ach.*, chat.cmd.achievement.*

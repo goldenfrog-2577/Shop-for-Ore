@@ -757,7 +757,7 @@ export const commandsList = [
 		role: 'helper'
 	},
 	{
-		command: ('!tp ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.dark_gray + '/' + loc_colors.white + 'x y z' + loc_colors.material_iron + '>'),
+		command: ('!tp ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.dark_gray + '/' + loc_colors.white + 'player player' + loc_colors.dark_gray + '/' + loc_colors.white + 'x y z [dim]' + loc_colors.material_iron + '>'),
 		description: '%chat.help.tp',
 		role: 'helper'
 	},

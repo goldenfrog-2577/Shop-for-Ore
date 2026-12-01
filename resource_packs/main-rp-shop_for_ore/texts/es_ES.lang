@@ -485,7 +485,7 @@ chat.help.freeze=§iCongela a un jugador en su sitio, incluso en el aire: sin me
 chat.help.unfreeze=§iDescongela a un jugador (si el rol que lo congeló no es superior al tuyo)
 chat.help.cps=§iClics por segundo de un jugador ahora y el máximo en 10 segundos: control de autoclicker
 chat.help.ac=§iAnticheat: puntos de infracción de un jugador; sin nombre — modo y jugadores sospechosos
-chat.help.tp=§iTeletransporte a un jugador conectado o a unas coordenadas
+chat.help.tp=§iTeletransporte a un jugador conectado, de un jugador a otro o a unas coordenadas (también en otra dimensión)
 chat.help.tphere=§iTeletransporta a un jugador hacia ti
 chat.help.wipe=§iReinicia el progreso de todos, incluso de los desconectados; antes muestra qué se reiniciará
 chat.help.resetoffline=§iReinicia §ctodas§i las etiquetas y puntuaciones de los jugadores §cdesconectados§i (rol y contraseña incluidos: tendrán que registrarse de nuevo). Los conectados no se tocan; primero muestra un resumen
@@ -1015,11 +1015,13 @@ warp.tir=Galería de tiro
 warp.boss=Arena del Custodio
 warp.vip=Zona VIP
 warp.cmd=CMD Zone
-chat.cmd.tp.use=§r §iCMD §8» §iUso: §e!tp§i <jugador> o §e!tp§i <x> <y> <z> (~ — relativo a ti)
+chat.cmd.tp.use=§r §iCMD §8» §iUso: §e!tp§i <jugador>, §e!tp§i <jugador> <destino: jugador> o §e!tp§i <x> <y> <z> [overworld|nether|the_end] (~ — relativo a ti)
 chat.cmd.tphere.use=§r §iCMD §8» §iUso: §e!tphere§i <jugador>
 chat.cmd.tp.to=§r §iCMD §8» §iFuiste teletransportado a §f%1$s
 chat.cmd.tp.coords=§r §iCMD §8» §iTe teletransportaste a §e%1$s
 chat.cmd.tp.done=§r §iCMD §8» §i§f%1$s§r§i teletransportado hacia ti
+chat.cmd.tp.other=§r §iCMD §8» §i§f%1$s§r§i teletransportado hacia §f%2$s
+chat.cmd.tp.error.locked=§r §l§cERROR!§r §8» §iAhora no se puede teletransportar a §f%1$s§r§i: está en la cárcel o congelado
 
 ## --- LOGROS ---
 ##   menu.achievements.*, ach.*, chat.ach.*, chat.cmd.achievement.*

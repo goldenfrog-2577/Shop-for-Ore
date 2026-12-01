@@ -485,7 +485,7 @@ chat.help.freeze={{loc:material_iron}}Freezes a player in place, even mid-air: n
 chat.help.unfreeze={{loc:material_iron}}Unfreezes a player (if the role that froze them is not above yours)
 chat.help.cps={{loc:material_iron}}A player's clicks per second now and the max over 10 seconds — autoclicker check
 chat.help.ac={{loc:material_iron}}Anti-cheat: violation points of a player; without a name — mode and suspicious players
-chat.help.tp={{loc:material_iron}}Teleport to an online player or to coordinates
+chat.help.tp={{loc:material_iron}}Teleport to an online player, a player to a player, or to coordinates (also in another dimension)
 chat.help.tphere={{loc:material_iron}}Teleports a player to you
 chat.help.wipe={{loc:material_iron}}Resets every player's progress, even offline; first shows what will be reset
 chat.help.resetoffline={{loc:material_iron}}Resets {{loc:red}}all{{loc:material_iron}} tags and scores of players who are {{loc:red}}offline{{loc:material_iron}} (role and password too — they will register again). Online players are untouched; shows a summary first
@@ -1015,11 +1015,13 @@ warp.tir=Shooting range
 warp.boss=Warden Arena
 warp.vip=VIP location
 warp.cmd=CMD Zone
-chat.cmd.tp.use={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Usage: {{loc:yellow}}!tp{{loc:material_iron}} <player> or {{loc:yellow}}!tp{{loc:material_iron}} <x> <y> <z> (~ means relative to you)
+chat.cmd.tp.use={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Usage: {{loc:yellow}}!tp{{loc:material_iron}} <player>, {{loc:yellow}}!tp{{loc:material_iron}} <player> <to: player> or {{loc:yellow}}!tp{{loc:material_iron}} <x> <y> <z> [overworld|nether|the_end] (~ means relative to you)
 chat.cmd.tphere.use={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Usage: {{loc:yellow}}!tphere{{loc:material_iron}} <player>
 chat.cmd.tp.to={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}You were teleported to {{loc:white}}%1$s
 chat.cmd.tp.coords={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}You were teleported to {{loc:yellow}}%1$s
 chat.cmd.tp.done={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Teleported {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} to you
+chat.cmd.tp.other={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Teleported {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} to {{loc:white}}%2$s
+chat.cmd.tp.error.locked={{loc:reset}} {{loc:bold}}{{loc:red}}ERROR!{{loc:reset}} {{loc:dark_gray}}» {{loc:material_iron}}Player {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} can't be teleported right now: jailed or frozen
 
 ## --- ACHIEVEMENTS ---
 ##   menu.achievements.*, ach.*, chat.ach.*, chat.cmd.achievement.*
