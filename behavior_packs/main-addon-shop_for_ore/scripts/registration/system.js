@@ -29,14 +29,21 @@ const formOpen = new Set();
  * это его наказание, а не блокировка входа.
  */
 export function unlockPlayer(player) {
-	releaseMovement(player);
+	releaseMovement(player, true);
 	saveRegistryProfile(player);
 	run(player, 'effect @s blindness 0');
 	if (!player.hasTag('state:frozen')) run(player, 'effect @s slowness 0');
 }
 
-function releaseMovement(player) {
-	if (!player.hasTag(AUTH_MOVEMENT) || player.hasTag('state:frozen')) return;
+// Снять блокировку движения, если она была поставлена (тег auth_movement) — иначе игроки могли бы застрять в замедлении
+function releaseMovement(player, afterAuth = false) {
+	if (player.hasTag('state:frozen')) {
+		if (afterAuth && !player.inputPermissions.isPermissionCategoryEnabled(InputPermissionCategory.Movement)) {
+			player.addTag(AUTH_MOVEMENT);
+		}
+		return;
+	}
+	if (!afterAuth && !player.hasTag(AUTH_MOVEMENT)) return;
 	player.inputPermissions.setPermissionCategory(InputPermissionCategory.Movement, true);
 	player.removeTag(AUTH_MOVEMENT);
 }
@@ -74,6 +81,7 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
 	}
 });
 
+// Игроки, которые ещё не вошли, не могут ломать блоки, использовать предметы и взаимодействовать с сущностями.
 const needsLogin = player => player?.typeId === 'minecraft:player' && isPending(player);
 function blockBeforeLogin(event) {
 	if (needsLogin(event.player)) event.cancel = true;

@@ -6,6 +6,7 @@
 # Уже есть VIP
 execute as @s[tag=player:vip] run tellraw @s {"rawtext":[{"translate":"chat.vip.error.owned"}]}
 execute as @s[tag=player:vip] run function ui/menu_error
+
 # Уровень ниже 40 или не хватает денег
 execute as @s[tag=!player:vip,scores={lvl=..39}] run tellraw @s {"rawtext":[{"translate":"chat.vip.error.requirements"}]}
 execute as @s[tag=!player:vip,scores={lvl=..39}] run function ui/menu_error

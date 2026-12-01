@@ -1,6 +1,7 @@
 // Селекторы (scripts/chat/commands/selectors.js): @s — сам, @p — ближайший другой, @r — случайный другой, @a — все кроме себя;
 // бот не попадает; @e, * и @a[…] — ошибка; одиночные команды не принимают @a; позиции ников совпадают с синтаксисом команд.
 import fs from 'node:fs'; import vm from 'node:vm'; import assert from 'node:assert/strict';
+import { readCommands } from './helpers/color_palette.mjs';
 const bp = new URL('../../behavior_packs/main-addon-shop_for_ore/', import.meta.url);
 const S = await import(new URL('scripts/chat/commands/selectors.js', bp));
 const mk = (name, x, tags = [], dim = 'minecraft:overworld') => ({ name, location: { x, y: 0, z: 0 }, dimension: { id: dim }, hasTag: t => tags.includes(t) });
@@ -18,8 +19,10 @@ assert.deepEqual(names(S.selectTargets(me, '@r', 'ban', all, () => 0)), ['Near']
 assert.equal(S.selectTargets(me, '@a', 'mute', [me, bot]).error, 'chat.cmd.error.selector_empty');
 assert.ok(S.isSelector('@a') && S.isSelector('*') && S.isSelector('@e') && !S.isSelector('Alice') && !S.isSelector('a*b'));
 // Позиции ников: у каждой команды из PLAYER_ARG в синтаксисе на этом месте — «player»
-const db = fs.readFileSync(new URL('scripts/utils.js', bp), 'utf8');
-const usage = Object.fromEntries([...db.matchAll(/command: '!([a-z0-9]+)([^']*)'/g)].map(m => [m[1], m[2].replace(/§./g, '').trim().split(/\s+/)]));
+const usage = Object.fromEntries(readCommands().map(({ command }) => {
+	const [name, ...args] = command.replace(/§./g, '').trim().split(/\s+/);
+	return [name.slice(1), args];
+}));
 for (const [cmd, pos] of Object.entries(S.PLAYER_ARG)) {
 	assert.ok(usage[cmd], `нет команды !${cmd}`);
 	assert.match(usage[cmd][pos] ?? '', /^[<[]player/, `!${cmd}: аргумент ${pos} — не ник (${usage[cmd].join(' ')})`);

@@ -7,26 +7,26 @@
 // Раз в HUD_TICKS тиков проверяем данные; отправляем при изменении или для продления показа.
 
 import { world, system } from '@minecraft/server';
-import { getScore, isVip, metricNumbers, run, MAX_LEVEL } from '../../utils.js';
+import { getScore, isVip, metricNumbers, run, MAX_LEVEL, loc_colors } from '../../utils.js';
 
 export const ICONS_TAG = 'player:board_icons';
 export const OFF_TAG = 'player:board_no';
 const HUD_TICKS = 5;
 const KEEPALIVE_TICKS = 20;
 // Следующий уровень другим цветом — переход в новую локацию: 16 — Адская шахта, 26 — Пещера из Caves & Cliffs. В остальных случаях цвет по умолчанию (белый).
-const NEXT_LEVEL_COLOR = { 16: '§c', 26: '§7' };
+const NEXT_LEVEL_COLOR = { 16: loc_colors.red, 26: loc_colors.material_iron };
 
 const score = (objective) => ({ score: { name: '@s', objective } });
 const line = (text) => ({ text: `\n${text}` });
-const nextLevel = (n) => NEXT_LEVEL_COLOR[n] ? `${NEXT_LEVEL_COLOR[n]}${n}§f` : String(n);
+const nextLevel = (n) => NEXT_LEVEL_COLOR[n] ? `${NEXT_LEVEL_COLOR[n]}${n}${loc_colors.white}` : String(n);
 
 /** Строки панели «только значки». */
 function iconsRawtext(vip, coins) {
 	return [
-		{ text: '§l\ue101 ➠ §r' }, { selector: '@s' },
-		line(`${vip ? '§l\ue186' : '§l\ue152'} ➠ `), score(coins),
+		{ text: (loc_colors.bold + '\ue101 ➠ ' + loc_colors.reset) }, { selector: '@s' },
+		line(`${vip ? (loc_colors.bold + '\ue186') : (loc_colors.bold + '\ue152')} ➠ `), score(coins),
 		line('\ue154 ➠ '), vip ? { text: '\ue128' } : score('xp'),
-		line('\ue153 ➠ '), vip ? { text: '§aVIP§f' } : score('lvl'),
+		line('\ue153 ➠ '), vip ? { text: (loc_colors.green + 'VIP' + loc_colors.white) } : score('lvl'),
 		{ text: ' \n\ue116 ➠ ' }, score('rebirth'),
 		line('\ue110 ➠ '), score('online')
 	];
@@ -39,7 +39,7 @@ function fullRawtext(vip, coins, level, need) {
 		{ translate: 'hud.profile' }, { selector: '@s' },
 		line(''), { translate: vip ? 'hud.vip_coins' : 'hud.money' }, score(coins),
 		line(''), { translate: 'hud.xp' }, ...(vip ? [{ text: '\ue128' }] : [score('xp'), ...(last || need <= 0 ? [] : [{ text: `/${metricNumbers(need)}` }])]),
-		line(''), { translate: 'hud.lvl' }, ...(vip ? [{ text: '§aVIP§f' }] : [score('lvl'), ...(last ? [{ text: ' >> ' }, { translate: 'hud.lvl.max' }] : [{ text: ` >> ${nextLevel(level + 1)}` }])]),
+		line(''), { translate: 'hud.lvl' }, ...(vip ? [{ text: (loc_colors.green + 'VIP' + loc_colors.white) }] : [score('lvl'), ...(last ? [{ text: ' >> ' }, { translate: 'hud.lvl.max' }] : [{ text: ` >> ${nextLevel(level + 1)}` }])]),
 		line(''), { translate: 'hud.rebirth' }, score('rebirth'),
 		line(''), { translate: 'hud.online' }, score('online')
 	];

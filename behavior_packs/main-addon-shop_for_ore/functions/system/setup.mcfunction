@@ -1,7 +1,7 @@
 # Разовая настройка табло. Вызывается из system/timers, пока setup system меньше 10.
 # 2 — табло qx и tpore переименованы в xp_need и magnet (единый стиль названий, 0.3.0)
 # Если понадобится новое табло — добавить сюда и поднять номер в timers и ниже.
-scoreboard objectives add xp_need dummy System
+scoreboard objectives add xp_need dummy
 scoreboard objectives add timer dummy
 scoreboard objectives add settings dummy
 scoreboard objectives add magnet dummy

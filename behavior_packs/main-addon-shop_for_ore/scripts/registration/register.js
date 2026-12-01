@@ -1,7 +1,7 @@
 // --- UI регистрации нового игрока ---
 // Форму вызывает registration/system.js
 
-import { tellText, run, menuFeedback } from '../utils.js';
+import { tellText, run, menuFeedback, loc_colors } from '../utils.js';
 import { modal } from '../menu/common/forms.js';
 import { PASSWORD_MIN, PASSWORD_MAX, setPassword } from './password.js';
 import { unlockPlayer } from './system.js';
@@ -14,7 +14,7 @@ import { unlockPlayer } from './system.js';
 export function RegisterUI(player) {
 	const register = modal('%account.register.title')
 		// В форме у ключей нет параметров: ник — в начале («Ник, приветствую…»), так порядок слов верен во всех языках
-		.textField(`\n§f${player.name}§r§7, %account.login.intro`, '%account.login.placeholder')
+		.textField(`\n${loc_colors.white}${player.name}${loc_colors.reset}${loc_colors.material_iron}, %account.login.intro`, '%account.login.placeholder')
 		.toggle('%account.register.agree', { defaultValue: false });
 	return register.show(player).then(r => {
 		// Форма закрыта — через ~2 с она покажется снова

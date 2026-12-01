@@ -7,15 +7,15 @@
 // пока видна плашка или заголовок по центру, строка CPS не отправляется (isBusy).
 
 import { world } from '@minecraft/server';
-import { run } from '../../utils.js';
+import { run, loc_colors } from '../../utils.js';
 
 // Невидимая метка: коды форматирования §s§f§o (Shop for Ore). Та же строка — в hud_screen.json
-export const TOAST_MARK = '§s§f§o';
+export const TOAST_MARK = (loc_colors.material_diamond + loc_colors.white + loc_colors.italic);
 // Появление, показ, исчезновение (тики)
 const FADE_IN = 10, STAY = 60, FADE_OUT = 15;
 export const TOAST_TICKS = FADE_IN + STAY + FADE_OUT;
 // Метка строки над хотбаром (CPS) — тоже в hud_screen.json
-export const HUD_MARK = '§s§f§c';
+export const HUD_MARK = (loc_colors.material_diamond + loc_colors.white + loc_colors.red);
 
 // Ник → время (мс), до которого канал title занят плашкой или заголовком
 const busyUntil = new Map(), hudLeases = new Map();

@@ -27,6 +27,7 @@ export function getBot() {
 	} catch { /* Дескриптор удалён при выходе. */ }
 	state.bot = undefined;
 	const now = system.currentTick;
+	// После неудачного кэш-попадания не сканируем всех игроков чаще раза в секунду.
 	if (now - lastBotScan < 20) return undefined;
 	lastBotScan = now;
 	for (const player of world.getPlayers({ tags: ['sys:bot', 'role:bot'] })) {
@@ -59,6 +60,7 @@ export function spawnBot(summoner, at) {
 	request.finish = finish;
 	request.timer = system.runInterval(() => {
 		if (++request.ticks >= 100) { finish(undefined, 'GameTest did not spawn a player within 100 ticks'); return; }
+		// Сначала ждём загруженную площадку и ticking area; GameTest запускается только один раз на запрос.
 		if (!request.areaReady || request.started) return;
 		try {
 			if (!dim.getBlock({ x: 1000000, y: -60, z: 1000000 })) return;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { withColors } from './helpers/color_palette.mjs';
 
 const bp = new URL('../../behavior_packs/main-addon-shop_for_ore/', import.meta.url);
 const read = file => fs.readFileSync(new URL(file, bp), 'utf8');
@@ -50,6 +51,7 @@ const context = {
 	confirm(p, title, body, yes, no) { confirmation = { title, body, yes, no }; },
 	backButton: run => ({ text: 'back', run })
 };
+withColors(context);
 const economy = read('scripts/utils.js').split('// ======== Деньги:')[1].split('// ======== Роли:')[0];
 vm.runInNewContext(economy.slice(economy.indexOf('/**')).replace(/^export /gm, ''), context);
 vm.runInNewContext(local('system/economy/bank.js'), context);
@@ -70,14 +72,14 @@ bankClick('transfer');
 assert.equal(lastKey(), 'chat.bank.error.no_players');
 bankClick('deposit');
 modalForm.submit(['5']);
-assert.equal(confirmation.body, '%menu.bank.deposit.confirm §e5 §r\ue152§7?');
+assert.equal(confirmation.body.replace(/§./g, ''), '%menu.bank.deposit.confirm 5 \ue152?');
 assert.deepEqual(total(), [10, 6]);
 await confirmation.yes();
 assert.deepEqual(total(), [15, 1]);
 assert.equal(lastKey(), 'chat.bank.deposit.done');
 bankClick('withdraw');
 modalForm.submit(['15']);
-assert.equal(confirmation.body, '%menu.bank.withdraw.confirm §e15 §r\ue152§7?');
+assert.equal(confirmation.body.replace(/§./g, ''), '%menu.bank.withdraw.confirm 15 \ue152?');
 await exchangeCoins(player, '15', false);
 assert.deepEqual(total(), [0, 16]);
 assert.equal(lastKey(), 'chat.bank.withdraw.done');

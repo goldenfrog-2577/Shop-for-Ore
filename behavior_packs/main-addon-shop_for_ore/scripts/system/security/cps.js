@@ -9,7 +9,7 @@
 // (последний, кого ты ударил или кто ударил тебя, 10 секунд; обновляется дважды в секунду).
 
 import { world, system } from '@minecraft/server';
-import { hasRole, tell } from '../../utils.js';
+import { hasRole, tell, loc_colors } from '../../utils.js';
 import { showHudLine } from '../ui/toast.js';
 
 export const DEFAULT_LIMIT = 16;
@@ -90,7 +90,7 @@ export function opponentHp(player, onlineByName) {
 		const health = target.getComponent('health');
 		if (!(health.currentValue > 0)) return undefined;
 		const max = health.effectiveMax > 0 ? health.effectiveMax : 20;
-		const color = health.currentValue > max * 0.6 ? '§a' : health.currentValue > max * 0.3 ? '§6' : '§c';
+		const color = health.currentValue > max * 0.6 ? loc_colors.green : health.currentValue > max * 0.3 ? loc_colors.gold : loc_colors.red;
 		return `${color}${Math.ceil(health.currentValue)}`;
 	} catch {
 		return undefined;
@@ -99,7 +99,7 @@ export function opponentHp(player, onlineByName) {
 
 /** Строка над хотбаром: CPS, скорость и — если есть противник — его здоровье. */
 function renderHud(player, hp) {
-	const [cps, speed] = shown.get(player.name) ?? ['§a0', '—'];
+	const [cps, speed] = shown.get(player.name) ?? [(loc_colors.green + '0'), '—'];
 	showHudLine(player, [hp === undefined
 		? { translate: 'hud.cps', with: [cps, speed] }
 		: { translate: 'hud.cps.hp', with: [cps, speed, hp] }]);
@@ -132,7 +132,7 @@ system.runInterval(() => {
 		history.set(name, h);
 		// Свой CPS — только на арене; цвет: обычный, близко к пределу, предел
 		if (player.hasTag('player:pvp') && !player.hasTag('role:bot')) {
-			const color = cps >= limit ? '§c' : cps >= limit * 0.75 ? '§6' : '§a';
+			const color = cps >= limit ? loc_colors.red : cps >= limit * 0.75 ? loc_colors.gold : loc_colors.green;
 			shown.set(name, [`${color}${cps}`, speedOf(player)]);
 			renderHud(player, opponentHp(player, onlineByName));
 		} else { lastPos.delete(name); shown.delete(name); opponent.delete(name); }

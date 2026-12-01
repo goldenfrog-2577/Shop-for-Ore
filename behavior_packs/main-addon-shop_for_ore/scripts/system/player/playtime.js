@@ -8,6 +8,7 @@ export function playedSeconds(player) {
 		const seconds = world.scoreboard.getObjective(PLAYTIME_OBJECTIVE).getScore(player);
 		if (Number.isFinite(seconds)) return Math.max(0, Math.floor(seconds));
 	} catch { /* цели или счёта ещё нет */ }
+	// До появления нового счёта используем старую статистику в минутах, чтобы не обнулить время игрока.
 	const seconds = getScore(player, 'stat_playtime') * 60;
 	return Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
 }
@@ -16,6 +17,7 @@ export function durationParts(seconds) {
 	let left = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
 	return UNITS.map(([unit, size]) => { const n = Math.floor(left / size); left %= size; return [unit, n]; });
 }
+// Крупные нулевые единицы скрыты, а часы, минуты и секунды показываются всегда.
 const displayParts = seconds => durationParts(seconds).filter(([, n], i) => i >= 3 || n > 0);
 export const playtimeText = player => durationText(playedSeconds(player));
 export const durationText = seconds => displayParts(seconds).map(([u,n]) => `${n} %menu.common.time.${u}`).join(' ');

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { withColors } from './helpers/color_palette.mjs';
 import assert from 'node:assert/strict';
 const repo=new URL('../../',import.meta.url),bp=new URL('behavior_packs/main-addon-shop_for_ore/',repo);
 const load=p=>fs.readFileSync(new URL('scripts/'+p,bp),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/\bexport (?=(?:async )?function|const)/g,'');
@@ -10,7 +11,7 @@ const context={world:{afterEvents:events,getPlayers:()=>people},system:{runInter
  tell:(p,k)=>messages.push({p,k}),metricNumbers:String,backButton:fn=>({text:'BACK',run:fn}),showMenu:(p,title,body,items)=>{capture={title,body,items};},
  run:(p,c)=>{commands.push({p,c});if(c.startsWith('structure load ')||c.startsWith('effect '))return new Promise(resolve=>p.finish=resolve);const m=c.match(/^scoreboard players (add|remove) @s (\w+) (\d+)$/);if(m)p.scores[m[2]]=(p.scores[m[2]]??0)+(m[1]==='add'?1:-1)*Number(m[3]);return Promise.resolve({});}
 };
-vm.runInNewContext(load('system/player/achievements.js')+'\n'+load('system/economy/trader.js')+'\n'+load('menu/achievements_menu.js')+'\nglobalThis.api={ACHIEVEMENTS,PRODUCTS,buy,unlock,has,findAchievement,achievementsMenu};',context);
+vm.runInNewContext(load('system/player/achievements.js')+'\n'+load('system/economy/trader.js')+'\n'+load('menu/achievements_menu.js')+'\nglobalThis.api={ACHIEVEMENTS,PRODUCTS,buy,unlock,has,findAchievement,achievementsMenu};',withColors(context));
 const a=context.api,ids=['vip_diamond_kit','vip_netherite_kit','vip_pickaxe'];
 assert.equal(a.ACHIEVEMENTS.length,40);assert.equal(a.ACHIEVEMENTS.filter(x=>x.type==='task').length,24);assert.equal(a.ACHIEVEMENTS.filter(x=>x.type==='challenge').length,16);
 assert.deepEqual(Array.from(a.ACHIEVEMENTS.slice(-3),x=>x.id),ids,'old 36-entry award queue stays ahead of new purchases');
@@ -44,10 +45,10 @@ console.log('PASS: 40 entries, approved types/rewards, source-player purchase pr
 // These release structures store the old skull ID and variant in little-endian NBT.
 // Bedrock upgrades each variant to its own item ID when the trader loads it.
 const headIds = ['skeleton_skull', 'wither_skeleton_skull', 'zombie_head', 'player_head', 'creeper_head', 'dragon_head'];
-const inspect = vm.runInNewContext(load('system/security/anticheat.js') + '\ninspectItem', {
+const inspect = vm.runInNewContext(load('system/security/anticheat.js') + '\ninspectItem', withColors({
 	system: { runInterval() {} },
 	ItemStack: class { getComponent() { return undefined; } }
-});
+}));
 function afterField(buffer, type, name, start = 0) {
 	const field = Buffer.concat([Buffer.from([type, name.length, 0]), Buffer.from(name)]);
 	const index = buffer.indexOf(field, start);

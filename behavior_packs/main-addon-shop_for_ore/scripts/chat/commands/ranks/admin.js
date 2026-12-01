@@ -5,7 +5,7 @@
 import { playtimeRawtext } from '../../../system/player/playtime.js';
 import { DEBUG_SCORES, groupProfileTags, profilePosition, profileScores } from '../../../system/player/registry.js';
 import { world } from '@minecraft/server';
-import { run, tell, findPlayer, setChatColor, CHAT_COLORS, colorAllowed, impersonatedRole, hasRole, rawTranslate, emotes, parseTerm, rawTranslateRich, termText, getScore, getRole } from '../../../utils.js';
+import { run, tell, findPlayer, setChatColor, CHAT_COLORS, colorAllowed, impersonatedRole, hasRole, rawTranslate, emotes, parseTerm, rawTranslateRich, termText, getScore, getRole, loc_colors, locColor } from '../../../utils.js';
 import { botMenu } from '../../../menu/admin/admin_menu.js';
 import { getBot, spawnBot, getBotName } from '../../../system/bot/spawnbot.js';
 import { LEVEL_RANK_RE } from '../../../system/player/ranks.js';
@@ -28,7 +28,7 @@ const PROTECTED_OBJECTIVES = ['timer', 'system', 'settings', 'display', 'online'
 /** Строки !debug. Секреты аккаунта исключаются в groupProfileTags. */
 export function debugLines(target) {
 	const data = profileScores(target.scoreboardIdentity);
-	const scores = DEBUG_SCORES.map(id => '§e' + id + '§7: §f' + (data[id] ?? 0)).join('§8, ');
+	const scores = DEBUG_SCORES.map(id => loc_colors.yellow + id + (loc_colors.material_iron + ': ' + loc_colors.white) + (data[id] ?? 0)).join((loc_colors.dark_gray + ', '));
 	const { count, groups } = groupProfileTags(target);
 	const lines = [
 		{ translate: 'chat.cmd.stats.role', with: { rawtext: [{ translate: 'role.' + getRole(target) }] } },
@@ -39,9 +39,9 @@ export function debugLines(target) {
 	];
 	for (const [group, values] of groups) {
 		const prefix = group + ':';
-		const list = values.map(tag => group && tag.startsWith(prefix) ? tag.slice(prefix.length) : tag).join('§r§8, §7');
-		lines.push(group ? { text: '§6[' + group + ']§r §7' + list }
-			: { rawtext: [{ text: '§6[' }, { translate: 'chat.cmd.debug.other' }, { text: ']§r §7' + list }] });
+		const list = values.map(tag => group && tag.startsWith(prefix) ? tag.slice(prefix.length) : tag).join((loc_colors.reset + loc_colors.dark_gray + ', ' + loc_colors.material_iron));
+		lines.push(group ? { text: (loc_colors.gold + '[') + group + (']' + loc_colors.reset + ' ' + loc_colors.material_iron) + list }
+			: { rawtext: [{ text: (loc_colors.gold + '[') }, { translate: 'chat.cmd.debug.other' }, { text: (']' + loc_colors.reset + ' ' + loc_colors.material_iron) + list }] });
 	}
 	return lines;
 }
@@ -187,11 +187,11 @@ export const ADMIN_COMMANDS = {
 		}
 		// Цвет роли — только тому, у кого эта роль (иначе игрока над головой не отличить от персонала)
 		if (kind === 'name' && !colorAllowed(target, CHAT_COLORS[id])) {
-			denyImpersonation(player, target, impersonatedRole(target, `§${CHAT_COLORS[id]}`));
+			denyImpersonation(player, target, impersonatedRole(target, locColor(CHAT_COLORS[id])));
 			return;
 		}
 		setChatColor(target, kind, CHAT_COLORS[id]);
-		tell(player, `chat.cmd.color.done.${kind}`, target.name, { text: `§${CHAT_COLORS[id]}■` }, { translate: `color.${id}` });
+		tell(player, `chat.cmd.color.done.${kind}`, target.name, { text: `${locColor(CHAT_COLORS[id])}■` }, { translate: `color.${id}` });
 	},
 
 	prefix(player, args, command) {
@@ -208,7 +208,7 @@ export const ADMIN_COMMANDS = {
 			// Служебные префиксы — уровень и VIP (system/player/ranks.js) — не показываем и не снимаем
 			const prefixes = target.getTags().filter(t => t.startsWith('rank:') && !LEVEL_RANK_RE.test(t));
 			if (prefixAction === 'list') {
-				tell(player, 'chat.cmd.prefix.list', target.name, prefixes.length ? prefixes.map(t => t.slice(5)).join('§r§7, ') : '—');
+				tell(player, 'chat.cmd.prefix.list', target.name, prefixes.length ? prefixes.map(t => t.slice(5)).join((loc_colors.reset + loc_colors.material_iron + ', ')) : '—');
 			} else {
 				prefixes.forEach(t => target.removeTag(t));
 				tell(player, 'chat.cmd.prefix.clear', target.name);
@@ -254,7 +254,7 @@ export const ADMIN_COMMANDS = {
 				return;
 			}
 			const tags = target.getTags().filter(t => !/^(auth:(salt|hash):|password:)/.test(t));
-			tell(player, 'chat.cmd.tag.list', target.name, tags.length ? tags.join('§r§7, ') : '—');
+			tell(player, 'chat.cmd.tag.list', target.name, tags.length ? tags.join((loc_colors.reset + loc_colors.material_iron + ', ')) : '—');
 		} else if (tagTarget && ['add', 'remove'].includes(tagAction) && tagName) {
 			if (/^(role|auth):|^password:/.test(tagName) || tagName === 'sys:bot') {
 				tell(player, 'chat.cmd.tag.error.protected');
@@ -273,7 +273,7 @@ export const ADMIN_COMMANDS = {
 				}
 				const color = /^(chat:name_color:|name:§?)(.)$/.exec(tagName)?.[2];
 				const fakeRole = tagName.startsWith('rank:') ? impersonatedRole(target, tagName.slice(5))
-					: color && !colorAllowed(target, color.toLowerCase()) ? impersonatedRole(target, `§${color}`) : undefined;
+					: color && !colorAllowed(target, color.toLowerCase()) ? impersonatedRole(target, locColor(color.toLowerCase())) : undefined;
 				if (fakeRole) {
 					denyImpersonation(player, target, fakeRole);
 					return;
@@ -305,7 +305,7 @@ export const ADMIN_COMMANDS = {
 		if ((args[0] || '').toLowerCase() === 'objectives' && !args[1]) {
 			const objectives = world.scoreboard.getObjectives();
 			const padding = columnPadding(objectives.map(o => o.id));
-			const lines = objectives.map((o, i) => `§e${o.id}${o.displayName && o.displayName !== o.id ? `${padding[i]} §8— §7${o.displayName}` : ''}`);
+			const lines = objectives.map((o, i) => `${loc_colors.yellow}${o.id}${o.displayName && o.displayName !== o.id ? `${padding[i]} ${loc_colors.dark_gray}— ${loc_colors.material_iron}${o.displayName}` : ''}`);
 			tellList(player, { translate: 'chat.cmd.scoreboard.objectives' }, (lines.length ? lines : ['—']).map(text => ({ text })));
 			return;
 		}
@@ -321,7 +321,7 @@ export const ADMIN_COMMANDS = {
 		if (sbAction === 'list') {
 			const scores = world.scoreboard.getObjectives().map(o => [o.id, scoreOf(o)]).filter(([, value]) => value !== undefined);
 			const padding = columnPadding(scores.map(([id]) => id));
-			const lines = scores.map(([id, value], i) => `§e${id}${padding[i]} §8— §f${value}`);
+			const lines = scores.map(([id, value], i) => `${loc_colors.yellow}${id}${padding[i]} ${loc_colors.dark_gray}— ${loc_colors.white}${value}`);
 			tellList(player, { translate: 'chat.cmd.scoreboard.list', with: [target.name] }, (lines.length ? lines : ['—']).map(text => ({ text })));
 			return;
 		}
@@ -465,7 +465,7 @@ export const ADMIN_COMMANDS = {
 		if (!target) { tell(player, 'chat.cmd.error.offline', args[0]); return; }
 		if (action === 'list') {
 			const got = ACHIEVEMENTS.filter(a => hasAchievement(target, a.id));
-			const lines = ACHIEVEMENTS.map(a => ({ rawtext: [{ text: `${hasAchievement(target, a.id) ? (a.type === 'challenge' ? '§d✔' : '§a✔') : '§8✘'} §7${a.id} §8— ` }, { translate: `ach.${a.id}.name` }] }));
+			const lines = ACHIEVEMENTS.map(a => ({ rawtext: [{ text: `${hasAchievement(target, a.id) ? (a.type === 'challenge' ? (loc_colors.light_purple + '✔') : (loc_colors.green + '✔')) : (loc_colors.dark_gray + '✘')} ${loc_colors.material_iron}${a.id} ${loc_colors.dark_gray}— ` }, { translate: `ach.${a.id}.name` }] }));
 			tellList(player, { translate: 'chat.cmd.achievement.list', with: [target.name, String(got.length), String(ACHIEVEMENTS.length)] }, lines);
 			return;
 		}
@@ -533,10 +533,10 @@ export const ADMIN_COMMANDS = {
 		// Только действующие баны; номер — тот же, что принимает !unban <номер> (system/security/ban.js, removeBan)
 		const bans = getBans().filter(b => banActive(b));
 		const lines = bans.map((b, i) => {
-			const rawtext = [{ text: `§e${i + 1}. §f${b.names.join('§7, §f')} §8— §7${b.by}${b.reason ? ' §8— §7' + b.reason : ''}` }];
+			const rawtext = [{ text: `${loc_colors.yellow}${i + 1}. ${loc_colors.white}${b.names.join((loc_colors.material_iron + ', ' + loc_colors.white))} ${loc_colors.dark_gray}— ${loc_colors.material_iron}${b.by}${b.reason ? (' ' + loc_colors.dark_gray + '— ' + loc_colors.material_iron) + b.reason : ''}` }];
 			// Бан только по нику (игрок не заходил после бана) — пометка на языке игрока
-			if (!b.id) rawtext.push({ text: ' §8' }, { translate: 'chat.cmd.banlist.by_nick' });
-			rawtext.push({ text: ' §8— §c' }, termText(banMinutesLeft(b)));
+			if (!b.id) rawtext.push({ text: (' ' + loc_colors.dark_gray) }, { translate: 'chat.cmd.banlist.by_nick' });
+			rawtext.push({ text: (' ' + loc_colors.dark_gray + '— ' + loc_colors.red) }, termText(banMinutesLeft(b)));
 			return { rawtext };
 		});
 		if (!lines.length) lines.push({ translate: 'chat.cmd.banlist.empty' });
