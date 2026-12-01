@@ -23,6 +23,7 @@ export function profilePosition(player) {
 
 export function groupProfileTags(player) {
 	const groups = new Map();
+	// Учетные данные не попадают в просмотр профиля, даже для офлайн-реестра.
 	const tags = player.getTags().filter(t => !/^(auth:(salt|hash):|password:)/i.test(t)).sort((a, b) => a.localeCompare(b));
 	for (const tag of tags) {
 		const colon = tag.indexOf(':');
@@ -58,7 +59,7 @@ export function offlineProfiles(online) {
 export function offlineProfile(identity) {
 	const scores = profileScores(identity);
 	const packed = score(identity, REGISTRY);
-	// Единицы — роль (1…5), десятки — VIP, сотни — предупреждения.
+	// В одном служебном счёте компактно хранятся роль (единицы), VIP (десятки) и предупреждения (сотни).
 	const role = ROLES[packed % 10 - 1];
 	const hasSnapshot = role !== undefined && scores.lvl !== undefined;
 	return {

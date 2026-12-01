@@ -201,8 +201,9 @@ for x, sc in enumerate(scenes):
     npcs.append(f'execute unless entity @e[type=npc,tag=npc:{t}] run setblock {x} {NPC_Y - 1} {NPC_Z} barrier')
     npcs.append(f'execute unless entity @e[type=npc,tag=npc:{t}] run summon minecraft:npc {t} {x} {NPC_Y} {NPC_Z}')
     npcs.append(f'tag @e[type=npc,name={t},tag=!npc:{t}] add npc:{t}')
-    # Рядом нет игрока с меню в руке — домой (NPC переносится к игроку при открытии сцены)
-    npcs.append(f'execute as @e[type=npc,tag=npc:{t}] at @s unless entity @a[r=6,hasitem={{item=minecraft:compass,location=slot.weapon.mainhand}}] run tp @s {x} {NPC_Y} {NPC_Z}')
+    # Во время резерва NPC остаётся рядом с компасом; при выключении резерва все сцены возвращаются домой.
+    npcs.append(f'execute if score fallback system matches 1 as @e[type=npc,tag=npc:{t}] at @s unless entity @a[r=6,hasitem={{item=minecraft:compass,location=slot.weapon.mainhand}}] run tp @s {x} {NPC_Y} {NPC_Z}')
+    npcs.append(f'execute if score fallback system matches 0 as @e[type=npc,tag=npc:{t}] at @s run tp @s {x} {NPC_Y} {NPC_Z}')
 assert len(scenes) <= 16, 'NPC не помещаются в один чанк'
 # Переходы: открыть сцену тем, у кого кнопка поставила тег, — уже после закрытия окна
 nav = ['# --- Запасное меню: открыть сцену, выбранную кнопкой (теги sys:fb_go_<сцена>) ---',

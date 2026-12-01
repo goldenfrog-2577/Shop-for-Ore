@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+import { withColors } from './helpers/color_palette.mjs';
 
 const root = new URL('../../', import.meta.url);
 const behaviorPack = new URL('behavior_packs/main-addon-shop_for_ore/', root),
@@ -63,13 +64,13 @@ const runtime = {
 vm.runInNewContext(
 	src +
 		'\nglobalThis.music={zoneOf,playlistFor,pickTrack,playNow,playback,playlistOf,setVolume,setMusicOff,setPaused,seek,unlockedDiscs};',
-	runtime
+	withColors(runtime)
 );
 const music = runtime.music;
 
 assert.equal(catalog.TRACKS.length, 75);
 assert.equal(new Set(catalog.TRACKS.map((t) => t.id)).size, 75);
-assert.deepEqual(catalog.PLAYLISTS.boss, ['ancestry', '5', '11', '13', 'eld_unknown', 'deeper']);
+assert.deepEqual(catalog.PLAYLISTS.boss, ['ancestry', 'eld_unknown', 'deeper', '5', '11', '13']);
 assert.equal(catalog.PLAYLISTS.world.length, 43);
 assert.equal(catalog.PLAYLISTS.nether.length, 7);
 assert.equal(catalog.DISCS.length, 22);
@@ -287,7 +288,7 @@ vm.runInNewContext(
 	menu.replace(/^import .*;\r?\n/gm, '')
 		.replace(/^export \{[^}]+\};$/gm, '')
 		.replace(/\bexport (?=function|const)/g, ''),
-	menuContext
+	withColors(menuContext)
 );
 menuContext.musicChoose(menuPlayer, () => {
 	returned = true;

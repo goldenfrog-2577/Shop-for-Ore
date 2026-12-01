@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { withColors } from './helpers/color_palette.mjs';
 
 const directory = new URL('../../behavior_packs/main-addon-shop_for_ore/scripts/system/security/', import.meta.url);
 const listeners = {};
@@ -11,10 +12,10 @@ const afterEvents = Object.fromEntries(['entityHurt', 'entityHitEntity', 'player
 const flags = [];
 function load(file, expose) {
 	const source = fs.readFileSync(new URL(file, directory), 'utf8').replace(/^import .*;\r?\n/gm, '').replace(/^export /gm, '');
-	return vm.runInNewContext(source + '\n' + expose, {
+	return vm.runInNewContext(source + '\n' + expose, withColors({
 		world: { afterEvents }, system: { runInterval() {} },
 		flag: (_p, check) => flags.push(check), rollbackEnabled: () => true, isExempt: () => false
-	});
+	}));
 }
 load('anticheat_checks.js', 'checkHit');
 const opponentHp = load('cps.js', 'opponentHp');

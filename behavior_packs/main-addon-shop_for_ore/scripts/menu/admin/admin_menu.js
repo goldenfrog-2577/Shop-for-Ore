@@ -12,7 +12,7 @@ import { adminEnchantMenu } from './admin_enchant.js';
 import { boostSeconds } from '../../system/economy/boosts.js';
 import { world } from '@minecraft/server';
 import { isJailed, tellJailed, jailMinutesLeft } from '../../system/security/jail.js';
-import { isPending, isBot, tell, hasRole, getRole, getScore, getWarns, muteMinutesLeft, run, findPlayer, CHAT_COLORS, isVip, VIP_TAG, MAX_LEVEL } from '../../utils.js';
+import { isPending, isBot, tell, hasRole, getRole, getScore, getWarns, muteMinutesLeft, run, findPlayer, CHAT_COLORS, isVip, VIP_TAG, MAX_LEVEL, loc_colors, locColor } from '../../utils.js';
 import { showMenu, showModal, modal, backButton, confirm, wipeConfirm, WARN_TITLE } from '../common/forms.js';
 import { runChatCommand, setMoney } from '../../chat/commands/commands.js';
 import { sendChatMessage } from '../../chat/chat.js';
@@ -218,11 +218,11 @@ function wipe(player) {
 	showMenu(player, '%admin.wipe.menu.title', '%admin.wipe.menu.body', [
 		{ text: '%admin.wipe.button.full', icon: 'textures/ui/friend_glyph_desaturated', run: () => {
 			const { all, online } = wipeCounts();
-			wipeConfirm(player, `%admin.wipe.body\n\n%admin.wipe.count §e${all}§7 (%admin.wipe.online §e${online}§7)`, () => wipeAll(player), again);
+			wipeConfirm(player, `%admin.wipe.body\n\n%admin.wipe.count ${loc_colors.yellow}${all}${loc_colors.material_iron} (%admin.wipe.online ${loc_colors.yellow}${online}${loc_colors.material_iron})`, () => wipeAll(player), again);
 		} },
 		{ text: '%admin.wipe.button.offline', icon: 'textures/ui/permissions_visitor_hand', run: () => {
 			const { offline, online } = offlineCounts();
-			wipeConfirm(player, `%admin.wipe.offline.body\n\n%admin.wipe.offline.count §e${offline}§7 (%admin.wipe.online §e${online}§7)`, () => resetOffline(player), again);
+			wipeConfirm(player, `%admin.wipe.offline.body\n\n%admin.wipe.offline.count ${loc_colors.yellow}${offline}${loc_colors.material_iron} (%admin.wipe.online ${loc_colors.yellow}${online}${loc_colors.material_iron})`, () => resetOffline(player), again);
 		} },
 		{ text: '%admin.wipe.history.title', icon: 'textures/ui/refresh_light', run: () => confirm(player, WARN_TITLE, '%admin.wipe.history.body', () => clearResetHistory(player), again) },
 		back(() => admin_menu(player))
@@ -247,7 +247,7 @@ const PROFILE_TAG_TITLES = {
 	ach: 'achievement', auth: 'auth', boss: 'boss', cosmetic: 'cosmetic', fx: 'fx', music: 'music',
 	player: 'player', rank: 'rank', role: 'role', stat: 'stat', sys: 'system', '': 'other'
 };
-const profileValue = value => value === undefined ? '§8—' : '§e' + value;
+const profileValue = value => value === undefined ? (loc_colors.dark_gray + '—') : loc_colors.yellow + value;
 const registryTitle = '%admin.players.registry.title';
 
 function registryAllowed(player) {
@@ -279,14 +279,14 @@ function playerRegistryMenu(player, page = 0) {
 	page = Math.min(page, last);
 	const returnToList = () => playerRegistryMenu(player, page);
 	const items = records.slice(page * REGISTRY_PAGE_SIZE, (page + 1) * REGISTRY_PAGE_SIZE).map(({ name, status }) => ({
-		text: '§8' + name + '\n' + (status === 'offline' ? '§c' : '§2') + '■§r %admin.players.registry.status.' + status,
+		text: loc_colors.dark_gray + name + '\n' + (status === 'offline' ? loc_colors.red : loc_colors.dark_green) + ('■' + loc_colors.reset + ' %admin.players.registry.status.') + status,
 		icon: 'textures/server_icons/steve',
 		run: () => playerProfileMenu(player, name, returnToList)
 	}));
 	if (page > 0) items.push({ text: '%admin.players.registry.prev', run: () => playerRegistryMenu(player, page - 1) });
 	if (page < last) items.push({ text: '%admin.players.registry.next', run: () => playerRegistryMenu(player, page + 1) });
 	items.push(back(() => admin_menu(player)));
-	return showMenu(player, registryTitle, '%admin.players.registry.body §f' + (page + 1) + '§7/§f' + (last + 1), items);
+	return showMenu(player, registryTitle, ('%admin.players.registry.body ' + loc_colors.white) + (page + 1) + (loc_colors.material_iron + '/' + loc_colors.white) + (last + 1), items);
 }
 
 function playerProfileMenu(player, name, returnToList = () => playerRegistryMenu(player)) {
@@ -299,25 +299,25 @@ function playerProfileMenu(player, name, returnToList = () => playerRegistryMenu
 	} : identity ? offlineProfile(identity) : { scores: {} };
 	const { scores, vip } = data;
 	const role = live && isBot(live) ? 'role.tag.bot' : data.role ? 'role.' + data.role : undefined;
-	const xp = vip ? '§r\ue128' : scores.xp === undefined ? profileValue(undefined)
-		: profileValue(scores.xp) + (scores.xp_need > 0 ? '§7/' + profileValue(scores.xp_need)
+	const xp = vip ? (loc_colors.reset + '\ue128') : scores.xp === undefined ? profileValue(undefined)
+		: profileValue(scores.xp) + (scores.xp_need > 0 ? (loc_colors.material_iron + '/') + profileValue(scores.xp_need)
 			: scores.xp_need === 0 && scores.lvl >= MAX_LEVEL ? ' %admin.players.registry.xp.max' : '');
 	const status = !live ? 'offline' : live.name === player.name ? 'self' : 'online';
 	const body = [
-		'%admin.players.registry.status_label %admin.players.registry.status.' + status + (status === 'self' ? ' §8· %admin.players.registry.status.online' : ''),
+		'%admin.players.registry.status_label %admin.players.registry.status.' + status + (status === 'self' ? (' ' + loc_colors.dark_gray + '· %admin.players.registry.status.online') : ''),
 		...(!live ? [data.role ? '%admin.players.registry.snapshot' : '%admin.players.registry.snapshot_missing'] : []),
 		'',
 		'%admin.players.body.role ' + (role ? '%' + role : profileValue(undefined)),
-		'%admin.players.body.lvl ' + (vip ? '§aVIP' : profileValue(scores.lvl)) + ' §r\ue153',
-		'%admin.players.registry.xp ' + xp + (vip ? '' : ' §r\ue154'),
-		'%admin.players.registry.money ' + profileValue(scores.money) + ' §r' + COIN_GLYPH,
-		...(vip ? ['%admin.players.body.vip_coins ' + profileValue(scores.vip_coins) + ' §r' + VIP_COIN_GLYPH] : []),
-		'%admin.players.registry.rebirth ' + profileValue(scores.rebirth) + ' §r\ue116',
-		'%admin.players.body.warns ' + (data.warns === undefined ? profileValue(undefined) : '§e' + data.warns + '§7/§e3'),
+		'%admin.players.body.lvl ' + (vip ? (loc_colors.green + 'VIP') : profileValue(scores.lvl)) + (' ' + loc_colors.reset + '\ue153'),
+		'%admin.players.registry.xp ' + xp + (vip ? '' : (' ' + loc_colors.reset + '\ue154')),
+		'%admin.players.registry.money ' + profileValue(scores.money) + (' ' + loc_colors.reset) + COIN_GLYPH,
+		...(vip ? ['%admin.players.body.vip_coins ' + profileValue(scores.vip_coins) + (' ' + loc_colors.reset) + VIP_COIN_GLYPH] : []),
+		'%admin.players.registry.rebirth ' + profileValue(scores.rebirth) + (' ' + loc_colors.reset + '\ue116'),
+		'%admin.players.body.warns ' + (data.warns === undefined ? profileValue(undefined) : loc_colors.yellow + data.warns + (loc_colors.material_iron + '/' + loc_colors.yellow + '3')),
 		'%admin.players.body.playtime ' + (data.seconds === undefined ? profileValue(undefined) : durationText(data.seconds))
 	].join('\n');
 	const openProfile = () => playerProfileMenu(player, name, returnToList);
-	return showMenu(player, '%admin.players.registry.profile §8' + name, body, [
+	return showMenu(player, ('%admin.players.registry.profile ' + loc_colors.dark_gray) + name, body, [
 		{ text: '%admin.players.registry.details', icon: 'textures/items/book_writable', run: () => playerRegistryDetails(player, name, openProfile) },
 		live && { text: '%admin.players.registry.actions', icon: 'textures/server_icons/command_block', run: () => {
 			if (!registryAllowed(player)) return;
@@ -334,43 +334,43 @@ function playerRegistryDetails(player, name, openProfile) {
 	const target = findPlayer(name);
 	const identity = target ? undefined : offlineProfiles(new Set()).get(name);
 	const scores = profileScores(target?.scoreboardIdentity ?? identity);
-	const scoreLine = (label, id, glyph, color = '§e') =>
-		glyph + ' %admin.players.' + label + ' ' + (scores[id] === undefined ? '§8—' : color + scores[id]) + '§r';
+	const scoreLine = (label, id, glyph, color = loc_colors.yellow) =>
+		glyph + ' %admin.players.' + label + ' ' + (scores[id] === undefined ? (loc_colors.dark_gray + '—') : color + scores[id]) + loc_colors.reset;
 	const scoreBlock = [
 		'%admin.players.registry.scores_heading',
 		scoreLine('registry.money', 'money', COIN_GLYPH),
-		scoreLine('body.vip_coins', 'vip_coins', VIP_COIN_GLYPH, '§g'),
+		scoreLine('body.vip_coins', 'vip_coins', VIP_COIN_GLYPH, loc_colors.minecoin_gold),
 		scoreLine('body.lvl', 'lvl', '\ue153'),
 		scoreLine('registry.xp', 'xp', XP_GLYPH),
 		scoreLine('registry.rebirth', 'rebirth', '\ue116')
 	];
-	const title = '%admin.players.registry.details.title §8» ' + name;
+	const title = ('%admin.players.registry.details.title ' + loc_colors.dark_gray + '» ') + name;
 	if (!target) return showMenu(player, title, [
 		'%admin.players.registry.snapshot', '', ...scoreBlock, '', '%admin.players.registry.offline_details'
 	].join('\n'), [back(openProfile)]);
 	const [position, dimension] = profilePosition(target);
 	const dimensionText = ['overworld', 'nether', 'the_end'].includes(dimension)
-		? '%admin.players.registry.dimension.' + dimension : '§f' + dimension;
+		? '%admin.players.registry.dimension.' + dimension : loc_colors.white + dimension;
 	const { count, groups } = groupProfileTags(target);
 	const body = [
 		'%admin.players.registry.location_heading',
-		'%admin.players.registry.position §f' + position.replaceAll(' ', ', ') + '§r',
+		('%admin.players.registry.position ' + loc_colors.white) + position.replaceAll(' ', ', ') + loc_colors.reset,
 		'%admin.players.registry.dimension ' + dimensionText,
 		'',
 		...scoreBlock,
 		'',
-		'%admin.players.registry.tags_heading §7(' + count + ')'
+		('%admin.players.registry.tags_heading ' + loc_colors.material_iron + '(') + count + ')'
 	];
 	const reopen = () => playerRegistryDetails(player, name, openProfile);
 	const label = (group, title = false) => Object.prototype.hasOwnProperty.call(PROFILE_TAG_TITLES, group)
 		? '%admin.players.registry.tag.' + PROFILE_TAG_TITLES[group] + (title ? '.title' : '')
-		: (title ? '§l§8' : '§8') + group;
-	const items = groups.map(([group, tags]) => ({ text: label(group) + ' §8(' + tags.length + ')', run: () => {
+		: (title ? (loc_colors.bold + loc_colors.dark_gray) : loc_colors.dark_gray) + group;
+	const items = groups.map(([group, tags]) => ({ text: label(group) + (' ' + loc_colors.dark_gray + '(') + tags.length + ')', run: () => {
 		if (!registryAllowed(player)) return;
 		const fresh = findPlayer(name);
 		if (!fresh) return reopen();
 		const values = groupProfileTags(fresh).groups.find(([key]) => key === group)?.[1] ?? [];
-		const body = values.map(tag => '§8■ §7' + tag + '§r').join('\n');
+		const body = values.map(tag => (loc_colors.dark_gray + '■ ' + loc_colors.material_iron) + tag + loc_colors.reset).join('\n');
 		return showMenu(player, label(group, true), body, [back(reopen)]);
 	} }));
 	items.push(back(openProfile));
@@ -433,9 +433,9 @@ function playerActions(player, target, openProfile = () => playersMenu(player)) 
 		// Заявка «Я забыл пароль» с экрана входа (registration/forgot.js) — сверить с Telegram и сбросить кнопкой ниже
 		...(target.hasTag('auth:reset_request') ? ['%admin.players.body.reset_request'] : []),
 		`%admin.players.body.lvl ${getScore(target, 'lvl')}`,
-		`%admin.players.body.warns ${getWarns(target)}§7/§f3§r`,
-		`%admin.players.body.money ${getScore(target, 'money')} §r${COIN_GLYPH}`,
-		...(isVip(target) ? [`%admin.players.body.vip_coins ${getScore(target, 'vip_coins')} §r${VIP_COIN_GLYPH}`] : []),
+		`%admin.players.body.warns ${getWarns(target)}${loc_colors.material_iron}/${loc_colors.white}3${loc_colors.reset}`,
+		`%admin.players.body.money ${getScore(target, 'money')} ${loc_colors.reset}${COIN_GLYPH}`,
+		...(isVip(target) ? [`%admin.players.body.vip_coins ${getScore(target, 'vip_coins')} ${loc_colors.reset}${VIP_COIN_GLYPH}`] : []),
 		`%admin.players.body.mute ${muteMinutesLeft(target) === Infinity ? '%chat.term.permanent' : muteMinutesLeft(target) > 0 ? muteMinutesLeft(target) + ' %admin.common.min' : '%admin.players.mute.none'}`,
 		// В тюрьме — сколько осталось
 		...(isJailed(target) ? [`%admin.players.body.jail ${jailMinutesLeft(target) === Infinity ? '%chat.term.permanent' : `${jailMinutesLeft(target)} %admin.common.min`}`] : [])
@@ -471,7 +471,7 @@ function playerColor(player, target) {
 	const colors = Object.keys(CHAT_COLORS);
 	const form = modal('%admin.players.color.title')
 		.dropdown('%admin.players.color.kind', ['%admin.players.color.kind.name', '%admin.players.color.kind.text'], { defaultValueIndex: 0 })
-		.dropdown('%admin.players.color.color', ['%admin.players.color.reset', ...colors.map(c => `§${CHAT_COLORS[c]}■§r %color.${c}`)], { defaultValueIndex: 0 });
+		.dropdown('%admin.players.color.color', ['%admin.players.color.reset', ...colors.map(c => `${locColor(CHAT_COLORS[c])}■${loc_colors.reset} %color.${c}`)], { defaultValueIndex: 0 });
 	showModal(player, form, (values) => {
 		const kind = values[0] === 1 ? 'text' : 'name';
 		const i = values[1];
@@ -482,7 +482,7 @@ function playerColor(player, target) {
 function playerMoney(player, target, back = () => playerActions(player, target)) {
 	const actions = ['add', 'take', 'set'];
 	const form = modal('%admin.players.money.title')
-		.dropdown(`%admin.players.body.money ${getScore(target, 'money')} §r${COIN_GLYPH}\n%admin.players.body.vip_coins ${getScore(target, 'vip_coins')} §r${VIP_COIN_GLYPH}\n\n%admin.players.money.currency`, ['%admin.players.money.normal', '%admin.players.money.vip'], { defaultValueIndex: 0 })
+		.dropdown(`%admin.players.body.money ${getScore(target, 'money')} ${loc_colors.reset}${COIN_GLYPH}\n%admin.players.body.vip_coins ${getScore(target, 'vip_coins')} ${loc_colors.reset}${VIP_COIN_GLYPH}\n\n%admin.players.money.currency`, ['%admin.players.money.normal', '%admin.players.money.vip'], { defaultValueIndex: 0 })
 		.dropdown('%admin.players.money.action', actions.map(a => `%admin.players.money.${a}`), { defaultValueIndex: 0 })
 		.textField('%admin.players.money.amount', '%menu.bank.amount_placeholder');
 	showModal(player, form, (values) => {
@@ -573,14 +573,14 @@ function magnetForm(player) {
 function boostForm(player) {
 	const types = ['x2', 'x4'];
 	const form = modal('%admin.boosts.boost.title')
-		.dropdown('%admin.boosts.boost.type', [`§2${XP_GLYPH} x2`, `§3${XP_GLYPH} x4`], { defaultValueIndex: 0 })
+		.dropdown('%admin.boosts.boost.type', [`${loc_colors.dark_green}${XP_GLYPH} x2`, `${loc_colors.dark_aqua}${XP_GLYPH} x4`], { defaultValueIndex: 0 })
 		.dropdown('%admin.boosts.boost.minutes', BOOST_MINUTES.map(minutesLabel), { defaultValueIndex: 0 });
 	showModal(player, form, (values) => {
 		runChatCommand(player, 'boost', [types[values[0]], String(BOOST_MINUTES[values[1]])]);
 	}, () => boostsMenu(player));
 }
 
-const eventLabel = (ev) => `%chat.cmd.event.name.${ev} §8— %admin.boosts.auto.every ${EVENT_PERIOD[ev]} %admin.common.min`;
+const eventLabel = (ev) => `%chat.cmd.event.name.${ev} ${loc_colors.dark_gray}— %admin.boosts.auto.every ${EVENT_PERIOD[ev]} %admin.common.min`;
 
 // Ивенты по таймеру: переключатели табло settings (то же, что /scoreboard players set <ивент> settings 1|0)
 function autoEventsForm(player, onBack) {
@@ -609,23 +609,23 @@ function serverStatusLines() {
 	}
 	magnets.sort((a, b) => a.localeCompare(b));
 	return [
-		`%admin.server.online §f${online}`,
-		`%admin.server.staff §f${staff}`,
-		`%admin.server.moders §f${moders}`,
-		`%admin.server.helpers §f${helpers}`,
+		`%admin.server.online ${loc_colors.white}${online}`,
+		`%admin.server.staff ${loc_colors.white}${staff}`,
+		`%admin.server.moders ${loc_colors.white}${moders}`,
+		`%admin.server.helpers ${loc_colors.white}${helpers}`,
 		'',
 		...['x2', 'x4'].map(type => {
 			const seconds = boostSeconds(type);
 			const status = seconds > 0
 				? `%admin.server.on %admin.server.left ${Math.ceil(seconds / 60)} %admin.common.min`
 				: '%admin.server.off';
-			return `%admin.server.boost ${type} §8— ${status}`;
+			return `%admin.server.boost ${type} ${loc_colors.dark_gray}— ${status}`;
 		}),
 		'',
-		`%admin.server.magnets §f${magnets.join('§7, §f') || '%admin.server.none'}`,
+		`%admin.server.magnets ${loc_colors.white}${magnets.join((loc_colors.material_iron + ', ' + loc_colors.white)) || '%admin.server.none'}`,
 		'',
 		'%admin.server.auto',
-		...EVENTS.map(ev => `§8• %chat.cmd.event.name.${ev} §8— ${getSetting(ev) === 1 ? '%admin.server.on' : '%admin.server.off'}`)
+		...EVENTS.map(ev => `${loc_colors.dark_gray}• %chat.cmd.event.name.${ev} ${loc_colors.dark_gray}— ${getSetting(ev) === 1 ? '%admin.server.on' : '%admin.server.off'}`)
 	];
 }
 
@@ -651,7 +651,7 @@ function serverMenu(player) {
 
 export function botMenu(player) {
 	const bot = getBot(), name = getBotName(), st = botState();
-	const status = (title, value) => `${title}\n§r[ ${value} §r]`;
+	const status = (title, value) => `${title}\n${loc_colors.reset}[ ${value} ${loc_colors.reset}]`;
 	const toggle = (key, label, icon) => ({
 		text: status(`%admin.bot.button.${label}`, key === 'sit'
 			? st.sit ? '%admin.bot.sit.sneaking' : '%admin.bot.sit.standing'
@@ -674,7 +674,7 @@ export function botMenu(player) {
 		// «Убрать бота» — только когда он в мире (без бота вверху кнопка «Вызвать бота»)
 		...(bot ? [{ text: '%admin.bot.button.remove', icon: 'textures/ui/cancel', run: () => { if (removeBot()) tell(player, 'chat.admin.bot.removed', name); botMenu(player); } }] : []),
 		back(() => admin_menu(player)));
-	showMenu(player, '%admin.bot.title', () => `%admin.bot.name §f${getBotName()}\n%admin.bot.status ${getBot() ? '%admin.bot.present' : '%admin.bot.absent'}`, items, () => admin_menu(player));
+	showMenu(player, '%admin.bot.title', () => `%admin.bot.name ${loc_colors.white}${getBotName()}\n%admin.bot.status ${getBot() ? '%admin.bot.present' : '%admin.bot.absent'}`, items, () => admin_menu(player));
 }
 
 // Режим бота (system/bot/bot.js): за мной и «повторяй» — за тем, кто открыл меню
@@ -685,15 +685,15 @@ function botModeMenu(player) {
 		if (error) return tell(player, error, ...(opts?.game ? [{ translate: `minigame.${opts.game}.name` }] : []));
 		tell(player, 'chat.admin.bot.mode', name, { translate: `admin.bot.mode.${mode}` });
 	};
-	const mode = (id, icon, opts) => ({ text: `§8 %admin.bot.mode.${id}\n%admin.bot.mode.${id}.desc`, icon, run: () => done(id, opts) });
-	showMenu(player, '%admin.bot.mode.title', `%admin.bot.mode.now §f %admin.bot.mode.${botState().mode}`, [
+	const mode = (id, icon, opts) => ({ text: `${loc_colors.dark_gray} %admin.bot.mode.${id}\n%admin.bot.mode.${id}.desc`, icon, run: () => done(id, opts) });
+	showMenu(player, '%admin.bot.mode.title', `%admin.bot.mode.now ${loc_colors.white} %admin.bot.mode.${botState().mode}`, [
 		mode('idle', 'textures/server_icons/steve'),
 		mode('dummy', 'textures/items/armor_stand'),
 		mode('follow', 'textures/items/lead', { target: player.name }),
 		mode('stay', 'textures/blocks/barrier'),
 		mode('mirror', 'textures/blocks/glass', { target: player.name }),
-		{ text: '§8 %admin.bot.mode.spar\n%admin.bot.mode.spar.desc', icon: 'textures/items/diamond_sword', run: () => botSpar(player) },
-		{ text: '§8 %admin.bot.mode.game\n%admin.bot.mode.game.desc', icon: 'textures/items/diamond_shovel', run: () => botGame(player) },
+		{ text: (loc_colors.dark_gray + ' %admin.bot.mode.spar\n%admin.bot.mode.spar.desc'), icon: 'textures/items/diamond_sword', run: () => botSpar(player) },
+		{ text: (loc_colors.dark_gray + ' %admin.bot.mode.game\n%admin.bot.mode.game.desc'), icon: 'textures/items/diamond_shovel', run: () => botGame(player) },
 		back(() => botMenu(player))
 	], () => botMenu(player));
 }
@@ -710,7 +710,7 @@ function botSpar(player) {
 
 function botGame(player) {
 	showMenu(player, '%admin.bot.game.title', '%admin.bot.game.body', [
-		...listGames().map(g => ({ text: `§8 %minigame.${g.def.id}.name\n§8 %menu.games.phase.${g.phase} §r(${g.players.size}/${g.def.maxPlayers})`, run: () => {
+		...listGames().map(g => ({ text: `${loc_colors.dark_gray} %minigame.${g.def.id}.name\n${loc_colors.dark_gray} %menu.games.phase.${g.phase} ${loc_colors.reset}(${g.players.size}/${g.def.maxPlayers})`, run: () => {
 			const error = setBotMode('game', { game: g.def.id });
 			if (error) return tell(player, error, { translate: `minigame.${g.def.id}.name` });
 			tell(player, 'chat.admin.bot.mode', getBotName(), { translate: 'admin.bot.mode.game' });

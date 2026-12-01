@@ -1,6 +1,6 @@
 // --- Общие помощники команд чата (chat/commands/*.js) ---
 
-import { run, findPlayer, tell, hasRole, getRole } from '../../utils.js';
+import { run, findPlayer, tell, hasRole, getRole, loc_colors } from '../../utils.js';
 
 // Ширина символов в пикселях. Цветовые коды не занимают места в чате.
 const SPACE_WIDTH = 4;
@@ -47,9 +47,9 @@ function listTitleDivider(header) {
  */
 export function tellList(player, header, lines, dashCount = 5) {
 	const dashes = '-'.repeat(dashCount);
-	const rawtext = [{ text: `§8${dashes}§f ` }, header, { text: ` §r§8${dashes}§f` }];
+	const rawtext = [{ text: `${loc_colors.dark_gray}${dashes}${loc_colors.white} ` }, header, { text: ` ${loc_colors.reset}${loc_colors.dark_gray}${dashes}${loc_colors.white}` }];
 	for (const line of lines) rawtext.push({ text: '\n' }, line);
-	rawtext.push({ text: `\n§8${dashes}` }, listTitleDivider(header), { text: `${dashes}§f` });
+	rawtext.push({ text: `\n${loc_colors.dark_gray}${dashes}` }, listTitleDivider(header), { text: `${dashes}${loc_colors.white}` });
 	run(player, `tellraw @s ${JSON.stringify({ rawtext })}`);
 }
 

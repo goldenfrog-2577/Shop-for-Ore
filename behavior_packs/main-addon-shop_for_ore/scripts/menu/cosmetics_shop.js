@@ -7,7 +7,7 @@
 // купленное раньше (например, до ребитха) выбирается и без VIP, кроме частиц при продаже — они действуют только у VIP.
 
 import { world, system } from '@minecraft/server';
-import { CHAT_COLORS, getChatColor, setChatColor, colorAllowed, getScore, metricNumbers, run, tell, isVip } from '../utils.js';
+import { CHAT_COLORS, getChatColor, setChatColor, colorAllowed, getScore, metricNumbers, run, tell, isVip, loc_colors, locColor } from '../utils.js';
 import { showMenu, backButton } from './common/forms.js';
 
 const VIP_COIN = '';
@@ -48,7 +48,7 @@ const SELL_FLAG = 'fx:sell';   // есть — autosale не показывае�
 
 const owns = (player, kind, id) => player.hasTag(`cosmetic:${kind}:${id}`);
 const coins = (player) => getScore(player, 'vip_coins');
-const price = (n) => `§8${metricNumbers(n)} ${VIP_COIN}`;
+const price = (n) => `${loc_colors.dark_gray}${metricNumbers(n)} ${VIP_COIN}`;
 
 /** Выбранные частицы ('trail' | 'death' | 'sell') или undefined. */
 export function getFx(player, kind) {
@@ -120,15 +120,17 @@ function colorMenu(player, kind, back) {
 	const current = getChatColor(player, kind);
 	const choose = (id) => () => {
 		const code = CHAT_COLORS[id];
-		if (!owns(player, kind, code) && !buy(player, kind, code, COLOR_PRICE[kind], `§${code}■`, `color.${id}`)) return;
+		const color = locColor(code);
+		if (!owns(player, kind, code) && !buy(player, kind, code, COLOR_PRICE[kind], `${color}■`, `color.${id}`)) return;
 		setChatColor(player, kind, code);
-		tell(player, `chat.shop.cosmetics.selected.${kind}`, { text: `§${code}■` }, { translate: `color.${id}` });
+		tell(player, `chat.shop.cosmetics.selected.${kind}`, { text: `${color}■` }, { translate: `color.${id}` });
 	};
 	showMenu(player, `%menu.shop.cosmetics.${kind}.title`, body(player, kind), [
 		{ text: '%menu.shop.cosmetics.reset', icon: 'textures/ui/refresh_light', run: () => { setChatColor(player, kind, undefined); tell(player, `chat.shop.cosmetics.reset.${kind}`); } },
 		...ids.map(id => {
 			const code = CHAT_COLORS[id];
-			return { text: `§${code}■§r %color.${id}\n${state(current === `§${code}`, owns(player, kind, code), COLOR_PRICE[kind])}`, run: choose(id) };
+			const color = locColor(code);
+			return { text: `${color}■${loc_colors.reset} %color.${id}\n${state(current === color, owns(player, kind, code), COLOR_PRICE[kind])}`, run: choose(id) };
 		}),
 		backButton(back)
 	], back);

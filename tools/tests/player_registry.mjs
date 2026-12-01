@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { withColors } from './helpers/color_palette.mjs';
 
 const bp = new URL('../../behavior_packs/main-addon-shop_for_ore/', import.meta.url);
 const source = file => fs.readFileSync(new URL('scripts/' + file, bp), 'utf8')
@@ -60,6 +61,7 @@ const context = {
 	showMenu: (player, title, body, items) => { menu = { title, body, items }; },
 	backButton: run => ({ text: 'back', run })
 };
+withColors(context);
 vm.runInNewContext(source('system/player/registry.js'), context);
 vm.runInNewContext(source('menu/admin/admin_menu.js') + '\nglobalThis.openRegistry = playerRegistryMenu;', context);
 
@@ -80,7 +82,7 @@ context.openRegistry(owner);
 assert.ok(!menu.items.some(item => /TestBot|offlinePlayerName/.test(item.text)));
 assert.ok(menu.items.some(item => item.text.includes('Former')));
 click('Alice');
-assert.match(menu.body, /§e0§7\/§e100/);
+assert.ok(menu.body.replace(/§./g, '').includes('0/100'));
 assert.equal(menu.items.find(item => item?.text.endsWith('.actions'))?.icon, 'textures/server_icons/command_block');
 assert.equal(menu.items.find(item => item?.text.endsWith('.refresh'))?.icon, 'textures/ui/refresh_light');
 click('.details');
@@ -88,20 +90,20 @@ assert.match(menu.body, /-5, 1, 0/);
 assert.match(menu.body, /location_heading[\s\S]+dimension\.overworld[\s\S]+scores_heading[\s\S]+tags_heading/);
 assert.doesNotMatch(menu.body, /\bvip_coins§8:/);
 click('.tag.achievement');
-assert.equal(menu.body, '§8■ §7ach:welcome§r');
+assert.equal(menu.body.replace(/§./g, ''), '■ ach:welcome');
 click('back');
 click('.tag.auth');
-assert.equal(menu.body, '§8■ §7auth:done§r');
+assert.equal(menu.body.replace(/§./g, ''), '■ auth:done');
 assert.doesNotMatch(menu.body, /secret/);
 click('back');
 click('.tag.system');
-assert.equal(menu.body, '§8■ §7sys:guided§r\n§8■ §7sys:wipe:1§r');
+assert.equal(menu.body.replace(/§./g, ''), '■ sys:guided\n■ sys:wipe:1');
 click('back');
 click('.tag.player');
-assert.equal(menu.body, '§8■ §7player§r\n§8■ §7player:board§r');
+assert.equal(menu.body.replace(/§./g, ''), '■ player\n■ player:board');
 click('back');
 click('.tag.other');
-assert.equal(menu.body, '§8■ §7unprefixed_tag§r');
+assert.equal(menu.body.replace(/§./g, ''), '■ unprefixed_tag');
 click('back');
 click('back');
 online.tags.push('player:vip');

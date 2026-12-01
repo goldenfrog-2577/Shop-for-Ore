@@ -13,7 +13,7 @@
 // погаснет плашка (иначе старый игрок при первом входе получил бы десяток сразу).
 
 import { world, system } from '@minecraft/server';
-import { getScore, run, isPending, rawTranslateRich, isVip } from '../../utils.js';
+import { getScore, run, isPending, rawTranslateRich, isVip, loc_colors } from '../../utils.js';
 import { TRAILS } from '../../menu/cosmetics_shop.js';
 import { showToast, TOAST_TICKS } from '../ui/toast.js';
 import { PROMOCODES, usedPromo } from '../economy/promo.js';
@@ -100,11 +100,11 @@ const itemName = (id) => id.startsWith(LOOT) ? id.slice(id.lastIndexOf('/') + 1)
 
 export function rewardText(reward) {
 	const parts = [];
-	const add = (...p) => { if (parts.length) parts.push({ text: '§7, ' }); parts.push(...p); };
-	if (reward.money) add({ text: `§e+${reward.money} §f${COIN}` });
-	if (reward.vip_coins) add({ text: `§e+${reward.vip_coins} §f${VIP_COIN}` });
-	if (reward.xp) add({ text: `§e+${reward.xp} §f${XP}` });
-	for (const [id, n] of reward.items ?? []) add({ text: `§e${n}× §f` }, { translate: `ach.item.${itemName(id)}` });
+	const add = (...p) => { if (parts.length) parts.push({ text: (loc_colors.material_iron + ', ') }); parts.push(...p); };
+	if (reward.money) add({ text: `${loc_colors.yellow}+${reward.money} ${loc_colors.white}${COIN}` });
+	if (reward.vip_coins) add({ text: `${loc_colors.yellow}+${reward.vip_coins} ${loc_colors.white}${VIP_COIN}` });
+	if (reward.xp) add({ text: `${loc_colors.yellow}+${reward.xp} ${loc_colors.white}${XP}` });
+	for (const [id, n] of reward.items ?? []) add({ text: `${loc_colors.yellow}${n}× ${loc_colors.white}` }, { translate: `ach.item.${itemName(id)}` });
 	return parts;
 }
 
@@ -134,9 +134,9 @@ export function unlock(player, id, notify = true) {
 	giveReward(player, a.reward);
 	nextToast.set(player.name, tick + TOAST_TICKS);
 	if (!notify) return true;
-	const color = a.type === 'challenge' ? '§d' : '§a';
+	const color = a.type === 'challenge' ? loc_colors.light_purple : loc_colors.green;
 	showToast(player, [
-		{ text: `${color}${GLYPH[a.type]} ` }, { translate: `ach.toast.${a.type}` }, { text: '\n§f' },
+		{ text: `${color}${GLYPH[a.type]} ` }, { translate: `ach.toast.${a.type}` }, { text: ('\n' + loc_colors.white) },
 		{ translate: `ach.${a.id}.name` }, { text: '\n' }, ...rewardText(a.reward)
 	]);
 	if (a.type === 'challenge') run(player, 'playsound minecraft.challenge.complete @s');

@@ -144,18 +144,6 @@ export const PLAYLISTS = {
 		'firebugs',
 		'labyrinthine',
 
-		// Volume Beta
-		'biome_fest',
-		'blind_spots',
-		'haunt_muskie',
-		'aria_math',
-		'dreiton',
-		'taswell',
-		'mutation',
-		'moog_city_2',
-		'beginning_2',
-		'floating_trees',
-
 		// Trails & Tales
 		'echo_in_the_wind',
 		'a_familiar_room',
@@ -184,9 +172,21 @@ export const PLAYLISTS = {
 		'home',
 		'shores',
 		'nightly',
+
+		// Volume Beta
+		'biome_fest',
+		'blind_spots',
+		'haunt_muskie',
+		'aria_math',
+		'dreiton',
+		'taswell',
+		'mutation',
+		'moog_city_2',
+		'beginning_2',
+		'floating_trees',
 	],
 
-	// Незерская шахта карты.
+	// Незерская шахта карты
 	nether: [
 		'rubedo',
 		'chrysopoeia',
@@ -194,17 +194,17 @@ export const PLAYLISTS = {
 		'concrete_halls',
 		'dead_voxel',
 		'warmth',
-		'ballad_of_the_cats',
+		'ballad_of_the_cats'
 	],
 
 	// Арена Хранителя. Эта подборка имеет приоритет даже в режиме пластинок.
 	boss: [
 		'ancestry',
-		'5',
-		'11',
-		'13',
 		'eld_unknown',
 		'deeper',
+		'5',
+		'11',
+		'13'
 	],
 };
 
@@ -216,11 +216,13 @@ const artistKeys = {
 	'Samuel Åberg': 'samuel'
 };
 
+// Для пластинок формы показывают имя исполнителя из перевода Java Edition.
 export function trackTitle(track) {
 	if (track.id === 'creator_music_box') return '%music.disc.music_box';
 	return track.title;
 }
 
+// Для пластинок формы показывают имя исполнителя из перевода Java Edition.
 export function trackArtist(track) {
 	const key = artistKeys[track.author];
 	if (track.item && key) return '%music.artist.' + key;

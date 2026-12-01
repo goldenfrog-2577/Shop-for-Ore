@@ -393,7 +393,7 @@
 							"event": "server:kick"
 						},
 						"use_item": false,
-						"interact_text": "admin.kick.button"
+						"interact_text": "button.kickPlayer"
 					}
 				]
 			}

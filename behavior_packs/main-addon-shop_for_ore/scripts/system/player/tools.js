@@ -1,9 +1,10 @@
 // Шахты: кирки уровней, защита блоков, приём руды и восстановление залежей.
 import { world, system, ItemStack, ItemLockMode, GameMode, BlockTypes, BlockVolume, EnchantmentTypes } from '@minecraft/server';
-import { MAX_LEVEL, getScore, isPending, isBot } from '../../utils.js';
+import { MAX_LEVEL, getScore, isPending, isBot, loc_colors } from '../../utils.js';
 
 const logPrefix = '[Shop for Ore] Шахты:';
-// Таблицы из pickaxe_lvl, autosale и automine исходного релиза.
+
+// Таблицы из pickaxe_lvl, autosale и automine исходного релиза
 const pickaxeRules = [
 	{"last": 1, "type": "minecraft:stick", "blocks": ["minecraft:dirt", "minecraft:amethyst_cluster"]},
 	{"last": 2, "type": "minecraft:wooden_pickaxe", "blocks": ["minecraft:dirt", "minecraft:stone", "minecraft:amethyst_cluster"]},
@@ -114,7 +115,7 @@ const mineFills = [
 ];
 
 // Игровой цикл шахт. Таблицы над этим блоком собраны из функций релиза 1.19.50.
-const mineToolLore = '§r§8Shop for Ore';
+const mineToolLore = (loc_colors.reset + loc_colors.dark_gray + 'Shop for Ore');
 const mineStaffRoles = ['role:owner', 'role:admin', 'role:moder', 'role:helper'];
 let mineRefreshActive = false;
 

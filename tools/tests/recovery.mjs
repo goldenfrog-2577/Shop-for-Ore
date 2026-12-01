@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { withColors } from './helpers/color_palette.mjs';
 import assert from 'node:assert/strict';
 const bp=new URL('../../behavior_packs/main-addon-shop_for_ore/',import.meta.url);
 const source=p=>fs.readFileSync(new URL(p,bp),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/\bexport (?=(?:async )?function|const)/g,'');
@@ -34,7 +35,7 @@ player.scores.lvl=33;delete player.scores.xp_need;await ctx.ensure(player);asser
 objectives.delete('fortune');delete player.scores.fortune;await ctx.ensure(player);assert.equal(player.scores.fortune,0,'missing objective recreated');
 // HUD now has every referenced score, without replacing current money or VIP balance.
 const hud={world:{...world,afterEvents:{playerLeave:{subscribe(){}}}},system:{runInterval(){}},getScore:ctx.getScore,isVip:()=>false,MAX_LEVEL:40,metricNumbers:String,run:async()=>({})};
-vm.runInNewContext(source('scripts/system/ui/hud.js')+'\nglobalThis.hud=hudRawtext;',hud);
+vm.runInNewContext(source('scripts/system/ui/hud.js')+'\nglobalThis.hud=hudRawtext;',withColors(hud));
 for(const part of hud.hud(player))if(part.score)assert.ok(Number.isFinite(player.scores[part.score.objective]),'HUD score exists: '+part.score.objective);
 player.scores.lvl=25;player.tags.delete('player');await ctx.ensure(player);assert.ok(!player.hasTag('player'),'rebirth signal must remain until the function resets progress');player.tags.add('player');
 // Full wipe runs asynchronously in order; offline scores stay removed and online scores are explicit.

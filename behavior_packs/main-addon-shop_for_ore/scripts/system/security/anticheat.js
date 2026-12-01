@@ -13,7 +13,7 @@
 // !ac <ник> — очки игрока по проверкам; !ac — режим и игроки с очками (хелпер и выше).
 
 import { world, system, ItemStack, GameMode } from '@minecraft/server';
-import { hasRole, run } from '../../utils.js';
+import { hasRole, run, loc_colors } from '../../utils.js';
 
 // --- Проверки: порог сигнала (VL) ---
 export const CHECKS = {
@@ -192,15 +192,15 @@ export const isBanned = (typeId) => bannedItems.has(typeId) || typeId === 'minec
 // прочие зачарования — по обычным правилам (магазин зачарований добавляет до ванильного максимума).
 export const VIP_ITEMS = {
 	// Кирки лавки (structures/trader/pickaxe_*.mcstructure) — по названию из структуры
-	'minecraft:netherite_pickaxe|§r§l§fЗачарованая кирка #1': { efficiency: 10, fortune: 5 },
-	'minecraft:netherite_pickaxe|§r§l§fЗачарованая кирка #2': { efficiency: 20, fortune: 10 },
-	'minecraft:netherite_pickaxe|§r§l§fЗачарованая кирка #3': { efficiency: 30, fortune: 15 },
-	'minecraft:skeleton_skull|§r§eЧереп скелета': { protection: 10 },
-	'minecraft:wither_skeleton_skull|§r§eЧереп скелета-иссушителя': { protection: 10 },
-	'minecraft:zombie_head|§r§eГолова зомби': { protection: 10 },
-	'minecraft:player_head|§r§eГолова игрока': { protection: 10 },
-	'minecraft:creeper_head|§r§eГолова крипера': { protection: 10 },
-	'minecraft:dragon_head|§r§eГолова дракона Края': { protection: 10 }
+	[('minecraft:netherite_pickaxe|' + loc_colors.reset + loc_colors.bold + loc_colors.white + 'Зачарованая кирка #1')]: { efficiency: 10, fortune: 5 },
+	[('minecraft:netherite_pickaxe|' + loc_colors.reset + loc_colors.bold + loc_colors.white + 'Зачарованая кирка #2')]: { efficiency: 20, fortune: 10 },
+	[('minecraft:netherite_pickaxe|' + loc_colors.reset + loc_colors.bold + loc_colors.white + 'Зачарованая кирка #3')]: { efficiency: 30, fortune: 15 },
+	[('minecraft:skeleton_skull|' + loc_colors.reset + loc_colors.yellow + 'Череп скелета')]: { protection: 10 },
+	[('minecraft:wither_skeleton_skull|' + loc_colors.reset + loc_colors.yellow + 'Череп скелета-иссушителя')]: { protection: 10 },
+	[('minecraft:zombie_head|' + loc_colors.reset + loc_colors.yellow + 'Голова зомби')]: { protection: 10 },
+	[('minecraft:player_head|' + loc_colors.reset + loc_colors.yellow + 'Голова игрока')]: { protection: 10 },
+	[('minecraft:creeper_head|' + loc_colors.reset + loc_colors.yellow + 'Голова крипера')]: { protection: 10 },
+	[('minecraft:dragon_head|' + loc_colors.reset + loc_colors.yellow + 'Голова дракона Края')]: { protection: 10 }
 };
 
 // --- Размер стопки ---
@@ -281,4 +281,3 @@ system.runInterval(() => {
 		}
 	}
 });
-

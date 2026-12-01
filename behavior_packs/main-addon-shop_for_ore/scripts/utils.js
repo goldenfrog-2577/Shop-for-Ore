@@ -1,21 +1,67 @@
 // --- Общие данные и помощники: их импортирует почти каждый скрипт ---
 // Разделы:
-//   1. Константы игры
-//   2. Счёт в табло и числа
-//   3. Команды и сообщения игроку
-//   4. Игроки и формы
-//   5. Деньги
-//   6. Роли
-//   7. Цвета ника и текста в чате
-//   8. Защита от выдачи себя за персонал
-//   9. Наказания
+//   1.  Константы игры
+//   2.  Счёт в табло и числа
+//   3.  Команды и сообщения игроку
+//   4.  Игроки и формы
+//   5.  Деньги
+//   6.  Роли
+//   7.  Цвета ника и текста в чате
+//   8.  Защита от выдачи себя за персонал
+//   9.  Наказания
 //   10. Кто выдал ограничение
 //   11. Эмодзи в чате
 //   12. Точки телепортации для !warp
 //   13. Список команд чата
+//   14. Массив цветов локализации проекта
 
 import { world, system } from '@minecraft/server';
 import { ERROR_KEYS } from './system/ui/error_keys.js';
+
+export const loc_colors = Object.freeze({
+  // Базовые цвета
+  black: "§0",
+  dark_blue: "§1",
+  dark_green: "§2",
+  dark_aqua: "§3",
+  dark_red: "§4",
+  dark_purple: "§5",
+  gold: "§6",
+  gray: "§7",
+  dark_gray: "§8",
+  blue: "§9",
+  green: "§a",
+  aqua: "§b",
+  red: "§c",
+  light_purple: "§d",
+  yellow: "§e",
+  white: "§f",
+
+  // Эксклюзивные цвета Bedrock (валюта, материалы отделки, интерфейс)
+  minecoin_gold: "§g",
+  material_quartz: "§h",
+  material_iron: "§i",
+  material_netherite: "§j",
+  material_redstone: "§m",
+  material_copper: "§n",
+  material_gold: "§p",
+  material_emerald: "§q",
+  material_diamond: "§s",
+  material_lapis: "§t",
+  material_amethyst: "§u",
+  material_resin: "§v",
+  party_blue: "§w",
+
+  // Коды форматирования текста
+  obfuscated: "§k",
+  bold: "§l",
+  italic: "§o",
+  reset: "§r"
+});
+const LOC_COLOR_BY_CODE = Object.freeze(Object.fromEntries(
+	Object.values(loc_colors).map(color => [color.slice(1), color])
+));
+export const locColor = (code) => Object.prototype.hasOwnProperty.call(LOC_COLOR_BY_CODE, code) ? LOC_COLOR_BY_CODE[code] : undefined;
 
 // ======== Константы игры ========
 
@@ -353,10 +399,10 @@ export function transferMoney(player, targetName, rawAmount) {
 export const ROLES = ['player', 'helper', 'moder', 'admin', 'owner'];
 
 // Цвет ника по роли (в чате и над головой), если у игрока нет своего тега name:
-export const ROLE_COLORS = { player: '§f', helper: '§3', moder: '§9', admin: '§c', owner: '§4' };
+export const ROLE_COLORS = { player: loc_colors.white, helper: loc_colors.dark_aqua, moder: loc_colors.blue, admin: loc_colors.red, owner: loc_colors.dark_red };
 
 // Цвет ника и префикса бота карты
-export const BOT_COLOR = '§f';
+export const BOT_COLOR = loc_colors.white;
 
 /**
  * Роль игрока: 'player' | 'helper' | 'moder' | 'admin' | 'owner'.
@@ -388,8 +434,8 @@ export function hasRole(player, role) {
 // Хранятся тегами chat:name_color:<код> и chat:text_color:<код>, код — символ после «§» (без самого «§»).
 // Только цвета, которые есть в 1.19.50 (0–9, a–g); оформление (§l, §o…) не допускается
 export const CHAT_COLORS = {
-	black: '0', dark_blue: '1', dark_green: '2', dark_aqua: '3', dark_red: '4', dark_purple: '5', gold: '6', gray: '7',
-	dark_gray: '8', blue: '9', green: 'a', aqua: 'b', red: 'c', light_purple: 'd', yellow: 'e', white: 'f', minecoin_gold: 'g'
+	black: loc_colors.black.slice(1), dark_blue: loc_colors.dark_blue.slice(1), dark_green: loc_colors.dark_green.slice(1), dark_aqua: loc_colors.dark_aqua.slice(1), dark_red: loc_colors.dark_red.slice(1), dark_purple: loc_colors.dark_purple.slice(1), gold: loc_colors.gold.slice(1), gray: loc_colors.gray.slice(1),
+	dark_gray: loc_colors.dark_gray.slice(1), blue: loc_colors.blue.slice(1), green: loc_colors.green.slice(1), aqua: loc_colors.aqua.slice(1), red: loc_colors.red.slice(1), light_purple: loc_colors.light_purple.slice(1), yellow: loc_colors.yellow.slice(1), white: loc_colors.white.slice(1), minecoin_gold: loc_colors.minecoin_gold.slice(1)
 };
 const COLOR_TAG = { name: 'chat:name_color:', text: 'chat:text_color:' };
 const CHAT_COLOR_CODES = new Set(Object.values(CHAT_COLORS));
@@ -405,7 +451,7 @@ function removeTagsWithPrefix(player, prefix) {
 export function getChatColor(player, kind) {
 	const tag = player.getTags().find(t => t.startsWith(COLOR_TAG[kind]));
 	const code = tag?.slice(COLOR_TAG[kind].length);
-	return code && CHAT_COLOR_CODES.has(code) && colorAllowed(player, code) ? `§${code}` : undefined;
+	return code && CHAT_COLOR_CODES.has(code) && colorAllowed(player, code) ? locColor(code) : undefined;
 }
 
 /** Задать цвет (код '0'–'g') или снять (undefined). */
@@ -419,7 +465,11 @@ export function setChatColor(player, kind, code) {
 // Цвета ролей: тёмно-красный — владелец, красный — администратор, синий — модератор. Ник этого цвета
 // и префикс с этим цветом или названием роли может быть только у того, у кого роль не ниже.
 // Цвет хелпера (тёмно-бирюзовый, §3) не закреплён: его продают в Косметике, а купленное не отбираем — защищено только название
-const RESERVED_COLORS = { '4': 'owner', 'c': 'admin', '9': 'moder' };
+const RESERVED_COLORS = {
+	[loc_colors.dark_red.slice(1)]: 'owner',
+	[loc_colors.red.slice(1)]: 'admin',
+	[loc_colors.blue.slice(1)]: 'moder'
+};
 // Названия ролей на 4 языках карты (основы слов); «бот» — только целым словом
 const ROLE_WORDS = [
 	[/владел|власник|owner|propietari|dueñ/i, 'owner'],
@@ -595,6 +645,9 @@ export const WARPS = [
 export const warpAllowed = (player, warp) => hasRole(player, warp.role) && (!warp.vip || isVip(player) || hasRole(player, 'helper'))
 	&& (!warp.minLevel || getScore(player, 'lvl') >= warp.minLevel || hasRole(player, 'helper'));
 
+/** Описание магазина с текущим балансом обычных монет. */
+export const shopBalance = (player, description) => `${description}\n\n%menu.shop.balance ${getScore(player, 'money')} \ue152`;
+
 // ======== Список команд чата: имя, описание (ключ .lang), роль — !help, chat/commands/commands.js ========
 
 // Список команд: описание для !help и минимальная роль (см. ROLES). Обработчик — метод в объекте своей роли
@@ -603,7 +656,7 @@ export const warpAllowed = (player, warp) => hasRole(player, warp.role) && (!war
 export const commandsList = [
 	// ===== Игрок: справка и общение =====
 	{
-		command: '!help §7[§fcommand§7]',
+		command: ('!help ' + loc_colors.material_iron + '[' + loc_colors.white + 'command' + loc_colors.material_iron + ']'),
 		description: '%chat.help.help',
 		role: 'player'
 	},
@@ -623,17 +676,17 @@ export const commandsList = [
 		role: 'player'
 	},
 	{
-		command: '!msg §7<§fplayer§7> <§fmessage§7>',
+		command: ('!msg ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '> <' + loc_colors.white + 'message' + loc_colors.material_iron + '>'),
 		description: '%chat.help.msg',
 		role: 'player'
 	},
 	{
-		command: '!reply §7<§fmessage§7>',
+		command: ('!reply ' + loc_colors.material_iron + '<' + loc_colors.white + 'message' + loc_colors.material_iron + '>'),
 		description: '%chat.help.reply',
 		role: 'player'
 	},
 	{
-		command: '!clearchat §7[§fall§7]',
+		command: ('!clearchat ' + loc_colors.material_iron + '[' + loc_colors.white + 'all' + loc_colors.material_iron + ']'),
 		description: '%chat.help.clearchat',
 		role: 'player'
 	},
@@ -645,17 +698,17 @@ export const commandsList = [
 		role: 'player'
 	},
 	{
-		command: '!pay §7<§fplayer§7> <§famount§7>',
+		command: ('!pay ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '> <' + loc_colors.white + 'amount' + loc_colors.material_iron + '>'),
 		description: '%chat.help.pay',
 		role: 'player'
 	},
 	{
-		command: '!stats §7[§fplayer§7]',
+		command: ('!stats ' + loc_colors.material_iron + '[' + loc_colors.white + 'player' + loc_colors.material_iron + ']'),
 		description: '%chat.help.stats',
 		role: 'player'
 	},
 	{
-		command: '!top §7<§fmoney§8/§flvl§8/§frebirth§8/§fvip_coins§8/§fkd§8/§fpvp§8/§fspleef§8/§fboss§8/§fboss_time§7>',
+		command: ('!top ' + loc_colors.material_iron + '<' + loc_colors.white + 'money' + loc_colors.dark_gray + '/' + loc_colors.white + 'lvl' + loc_colors.dark_gray + '/' + loc_colors.white + 'rebirth' + loc_colors.dark_gray + '/' + loc_colors.white + 'vip_coins' + loc_colors.dark_gray + '/' + loc_colors.white + 'kd' + loc_colors.dark_gray + '/' + loc_colors.white + 'pvp' + loc_colors.dark_gray + '/' + loc_colors.white + 'spleef' + loc_colors.dark_gray + '/' + loc_colors.white + 'boss' + loc_colors.dark_gray + '/' + loc_colors.white + 'boss_time' + loc_colors.material_iron + '>'),
 		description: '%chat.help.top',
 		role: 'player'
 	},
@@ -667,147 +720,147 @@ export const commandsList = [
 
 	// ===== Игрок: прочее =====
 	{
-		command: '!warp §7[§fpoint§7] [§fplayer§7]',
+		command: ('!warp ' + loc_colors.material_iron + '[' + loc_colors.white + 'point' + loc_colors.material_iron + '] [' + loc_colors.white + 'player' + loc_colors.material_iron + ']'),
 		description: '%chat.help.warp',
 		role: 'player'
 	},
 	{
-		command: '!game §7[§fjoin§8/§fleave§7] [§fgame§7]',
+		command: ('!game ' + loc_colors.material_iron + '[' + loc_colors.white + 'join' + loc_colors.dark_gray + '/' + loc_colors.white + 'leave' + loc_colors.material_iron + '] [' + loc_colors.white + 'game' + loc_colors.material_iron + ']'),
 		description: '%chat.help.game',
 		role: 'player'
 	},
 	{
-		command: '!report §7<§fplayer§7> <§freason§7>',
+		command: ('!report ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '> <' + loc_colors.white + 'reason' + loc_colors.material_iron + '>'),
 		description: '%chat.help.report',
 		role: 'player'
 	},
 
 	// ===== Хелпер: наблюдение (модератор и выше — тоже) =====
 	{
-		command: '!cps §7<§fplayer§7>',
+		command: ('!cps ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '>'),
 		description: '%chat.help.cps',
 		role: 'helper'
 	},
 	{
-		command: '!ac §7[§fplayer§7]',
+		command: ('!ac ' + loc_colors.material_iron + '[' + loc_colors.white + 'player' + loc_colors.material_iron + ']'),
 		description: '%chat.help.ac',
 		role: 'helper'
 	},
 	{
-		command: '!jail §7<§fplayer§7> <§ftime§8/§fpermanent§7> [§freason§7]',
+		command: ('!jail ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '> <' + loc_colors.white + 'time' + loc_colors.dark_gray + '/' + loc_colors.white + 'permanent' + loc_colors.material_iron + '> [' + loc_colors.white + 'reason' + loc_colors.material_iron + ']'),
 		description: '%chat.help.jail',
 		role: 'helper'
 	},
 	{
-		command: '!unjail §7<§fplayer§7>',
+		command: ('!unjail ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '>'),
 		description: '%chat.help.unjail',
 		role: 'helper'
 	},
 	{
-		command: '!tp §7<§fplayer§8/§fx y z§7>',
+		command: ('!tp ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.dark_gray + '/' + loc_colors.white + 'x y z' + loc_colors.material_iron + '>'),
 		description: '%chat.help.tp',
 		role: 'helper'
 	},
 	{
-		command: '!invis §7[§fon§8/§foff§7]',
+		command: ('!invis ' + loc_colors.material_iron + '[' + loc_colors.white + 'on' + loc_colors.dark_gray + '/' + loc_colors.white + 'off' + loc_colors.material_iron + ']'),
 		description: '%chat.help.invis',
 		role: 'helper'
 	},
 	{
-		command: '!gm6 §7[§fplayer§7]',
+		command: ('!gm6 ' + loc_colors.material_iron + '[' + loc_colors.white + 'player' + loc_colors.material_iron + ']'),
 		description: '%chat.help.gm6',
 		role: 'helper'
 	},
 
 	// ===== Модератор: наказания =====
 	{
-		command: '!kick §7<§fplayer§7> [§freason§7]',
+		command: ('!kick ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '> [' + loc_colors.white + 'reason' + loc_colors.material_iron + ']'),
 		description: '%chat.help.kick',
 		role: 'moder'
 	},
 	{
-		command: '!mute §7<§fplayer§7> <§ftime§8/§fpermanent§7> [§freason§7]',
+		command: ('!mute ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '> <' + loc_colors.white + 'time' + loc_colors.dark_gray + '/' + loc_colors.white + 'permanent' + loc_colors.material_iron + '> [' + loc_colors.white + 'reason' + loc_colors.material_iron + ']'),
 		description: '%chat.help.mute',
 		role: 'moder'
 	},
 	{
-		command: '!unmute §7<§fplayer§7>',
+		command: ('!unmute ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '>'),
 		description: '%chat.help.unmute',
 		role: 'moder'
 	},
 	{
-		command: '!warn §7<§fplayer§7> <§freason§7>',
+		command: ('!warn ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '> <' + loc_colors.white + 'reason' + loc_colors.material_iron + '>'),
 		description: '%chat.help.warn',
 		role: 'moder'
 	},
 	{
-		command: '!unwarn §7<§fplayer§7> [§famount§8/§fall§7]',
+		command: ('!unwarn ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '> [' + loc_colors.white + 'amount' + loc_colors.dark_gray + '/' + loc_colors.white + 'all' + loc_colors.material_iron + ']'),
 		description: '%chat.help.unwarn',
 		role: 'moder'
 	},
 	{
-		command: '!freeze §7<§fplayer§7>',
+		command: ('!freeze ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '>'),
 		description: '%chat.help.freeze',
 		role: 'moder'
 	},
 	{
-		command: '!unfreeze §7<§fplayer§7>',
+		command: ('!unfreeze ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '>'),
 		description: '%chat.help.unfreeze',
 		role: 'moder'
 	},
 
 	// ===== Модератор: перемещение и наблюдение =====
 	{
-		command: '!tphere §7<§fplayer§7>',
+		command: ('!tphere ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '>'),
 		description: '%chat.help.tphere',
 		role: 'moder'
 	},
 
 	// ===== Администратор: режимы =====
 	{
-		command: '!gm1 §7[§fplayer§7]',
+		command: ('!gm1 ' + loc_colors.material_iron + '[' + loc_colors.white + 'player' + loc_colors.material_iron + ']'),
 		description: '%chat.help.gm1',
 		role: 'admin'
 	},
 	{
-		command: '!gm2 §7[§fplayer§7]',
+		command: ('!gm2 ' + loc_colors.material_iron + '[' + loc_colors.white + 'player' + loc_colors.material_iron + ']'),
 		description: '%chat.help.gm2',
 		role: 'admin'
 	},
 	{
-		command: '!fly §7[§fon§8/§foff§7] [§fplayer§7]',
+		command: ('!fly ' + loc_colors.material_iron + '[' + loc_colors.white + 'on' + loc_colors.dark_gray + '/' + loc_colors.white + 'off' + loc_colors.material_iron + '] [' + loc_colors.white + 'player' + loc_colors.material_iron + ']'),
 		description: '%chat.help.fly',
 		role: 'admin'
 	},
 
 	// ===== Администратор: мир и сервер =====
 	{
-		command: '!timeset §7<§ftime§8/§f0-24000§7>',
+		command: ('!timeset ' + loc_colors.material_iron + '<' + loc_colors.white + 'time' + loc_colors.dark_gray + '/' + loc_colors.white + '0-24000' + loc_colors.material_iron + '>'),
 		description: '%chat.help.timeset',
 		role: 'admin'
 	},
 	{
-		command: '!event §7<§fhaste§8/§frain§8/§fgift§8/§fmythic§7>',
+		command: ('!event ' + loc_colors.material_iron + '<' + loc_colors.white + 'haste' + loc_colors.dark_gray + '/' + loc_colors.white + 'rain' + loc_colors.dark_gray + '/' + loc_colors.white + 'gift' + loc_colors.dark_gray + '/' + loc_colors.white + 'mythic' + loc_colors.material_iron + '>'),
 		description: '%chat.help.event',
 		role: 'admin'
 	},
 	{
-		command: '!boost §7<§fx2§8/§fx4§7> [§fminutes§7] §8| §fmagnet §7[§fplayer§7] [§fminutes§7] §8| §fstop',
+		command: ('!boost ' + loc_colors.material_iron + '<' + loc_colors.white + 'x2' + loc_colors.dark_gray + '/' + loc_colors.white + 'x4' + loc_colors.material_iron + '> [' + loc_colors.white + 'minutes' + loc_colors.material_iron + '] ' + loc_colors.dark_gray + '| ' + loc_colors.white + 'magnet ' + loc_colors.material_iron + '[' + loc_colors.white + 'player' + loc_colors.material_iron + '] [' + loc_colors.white + 'minutes' + loc_colors.material_iron + '] ' + loc_colors.dark_gray + '| ' + loc_colors.white + 'stop'),
 		description: '%chat.help.boost',
 		role: 'admin'
 	},
 	{
-		command: '!say §7<§fmessage§7>',
+		command: ('!say ' + loc_colors.material_iron + '<' + loc_colors.white + 'message' + loc_colors.material_iron + '>'),
 		description: '%chat.help.say',
 		role: 'admin'
 	},
 	{
-		command: '!ban §7<§fplayer§7> [§ftime§8/§fpermanent§7] [§freason§7]',
+		command: ('!ban ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '> [' + loc_colors.white + 'time' + loc_colors.dark_gray + '/' + loc_colors.white + 'permanent' + loc_colors.material_iron + '] [' + loc_colors.white + 'reason' + loc_colors.material_iron + ']'),
 		description: '%chat.help.ban',
 		role: 'admin'
 	},
 	{
-		command: '!unban §7<§fplayer§8/§fnumber§7>',
+		command: ('!unban ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.dark_gray + '/' + loc_colors.white + 'number' + loc_colors.material_iron + '>'),
 		description: '%chat.help.unban',
 		role: 'admin'
 	},
@@ -819,56 +872,56 @@ export const commandsList = [
 
 	// ===== Администратор: игроки и данные =====
 	{
-		command: '!scoreboard §7<§fplayer§7> <§fadd§8/§fremove§8/§fset§8/§fget§8/§flist§8/§freset§7> [§fobjective§7] [§famount§7] §8| §fobjectives',
+		command: ('!scoreboard ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '> <' + loc_colors.white + 'add' + loc_colors.dark_gray + '/' + loc_colors.white + 'remove' + loc_colors.dark_gray + '/' + loc_colors.white + 'set' + loc_colors.dark_gray + '/' + loc_colors.white + 'get' + loc_colors.dark_gray + '/' + loc_colors.white + 'list' + loc_colors.dark_gray + '/' + loc_colors.white + 'reset' + loc_colors.material_iron + '> [' + loc_colors.white + 'objective' + loc_colors.material_iron + '] [' + loc_colors.white + 'amount' + loc_colors.material_iron + '] ' + loc_colors.dark_gray + '| ' + loc_colors.white + 'objectives'),
 		description: '%chat.help.scoreboard',
 		role: 'admin'
 	},
 	{
-		command: '!tag §7<§fplayer§7> <§fadd§8/§fremove§8/§flist§7> [§ftag§7]',
+		command: ('!tag ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '> <' + loc_colors.white + 'add' + loc_colors.dark_gray + '/' + loc_colors.white + 'remove' + loc_colors.dark_gray + '/' + loc_colors.white + 'list' + loc_colors.material_iron + '> [' + loc_colors.white + 'tag' + loc_colors.material_iron + ']'),
 		description: '%chat.help.tag',
 		role: 'admin'
 	},
 	{
-		command: '!achievement §7<§fplayer§7> <§flist§8/§fgrant§8/§frevoke§7> [§fid§7]',
+		command: ('!achievement ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '> <' + loc_colors.white + 'list' + loc_colors.dark_gray + '/' + loc_colors.white + 'grant' + loc_colors.dark_gray + '/' + loc_colors.white + 'revoke' + loc_colors.material_iron + '> [' + loc_colors.white + 'id' + loc_colors.material_iron + ']'),
 		description: '%chat.help.achievement',
 		role: 'admin'
 	},
 	{
-		command: '!color §7<§fplayer§7> <§fname§8/§ftext§7> <§fcolor§8/§freset§7>',
+		command: ('!color ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '> <' + loc_colors.white + 'name' + loc_colors.dark_gray + '/' + loc_colors.white + 'text' + loc_colors.material_iron + '> <' + loc_colors.white + 'color' + loc_colors.dark_gray + '/' + loc_colors.white + 'reset' + loc_colors.material_iron + '>'),
 		description: '%chat.help.color',
 		role: 'admin'
 	},
 	{
-		command: '!prefix §7<§fplayer§7> <§fset§8/§ftake§8/§flist§8/§fclear§7> [§fprefix§7]',
+		command: ('!prefix ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '> <' + loc_colors.white + 'set' + loc_colors.dark_gray + '/' + loc_colors.white + 'take' + loc_colors.dark_gray + '/' + loc_colors.white + 'list' + loc_colors.dark_gray + '/' + loc_colors.white + 'clear' + loc_colors.material_iron + '> [' + loc_colors.white + 'prefix' + loc_colors.material_iron + ']'),
 		description: '%chat.help.prefix',
 		role: 'admin'
 	},
 
 	// ===== Администратор: предметы и бот =====
 	{
-		command: '!stick §7[§fplayer§7]',
+		command: ('!stick ' + loc_colors.material_iron + '[' + loc_colors.white + 'player' + loc_colors.material_iron + ']'),
 		description: '%chat.help.stick',
 		role: 'admin'
 	},
 	{
-		command: '!bot §7[§fsettings§7]',
+		command: ('!bot ' + loc_colors.material_iron + '[' + loc_colors.white + 'settings' + loc_colors.material_iron + ']'),
 		description: '%chat.help.bot',
 		role: 'admin'
 	},
 	{
-		command: '!debug §7[§fplayer§7]',
+		command: ('!debug ' + loc_colors.material_iron + '[' + loc_colors.white + 'player' + loc_colors.material_iron + ']'),
 		description: '%chat.help.debug',
 		role: 'admin'
 	},
 
 	// ===== Владелец =====
 	{
-		command: '!worldedit §7[§faction§7]',
+		command: ('!worldedit ' + loc_colors.material_iron + '[' + loc_colors.white + 'action' + loc_colors.material_iron + ']'),
 		description: '%chat.help.worldedit',
 		role: 'owner'
 	},
 	{
-		command: '!role §7<§fplayer§7> <§fplayer§8/§fhelper§8/§fmoder§8/§fadmin§7>',
+		command: ('!role ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '> <' + loc_colors.white + 'player' + loc_colors.dark_gray + '/' + loc_colors.white + 'helper' + loc_colors.dark_gray + '/' + loc_colors.white + 'moder' + loc_colors.dark_gray + '/' + loc_colors.white + 'admin' + loc_colors.material_iron + '>'),
 		description: '%chat.help.role',
 		role: 'owner'
 	},
@@ -878,21 +931,18 @@ export const commandsList = [
 		role: 'owner'
 	},
 	{
-		command: '!resetpass §7<§fplayer§7>',
+		command: ('!resetpass ' + loc_colors.material_iron + '<' + loc_colors.white + 'player' + loc_colors.material_iron + '>'),
 		description: '%chat.help.resetpass',
 		role: 'owner'
 	},
 	{
-		command: '!wipe §7[§fconfirm§7]',
+		command: ('!wipe ' + loc_colors.material_iron + '[' + loc_colors.white + 'confirm' + loc_colors.material_iron + ']'),
 		description: '%chat.help.wipe',
 		role: 'owner'
 	},
 	{
-		command: '!resetoffline §7[§fconfirm§7]',
+		command: ('!resetoffline ' + loc_colors.material_iron + '[' + loc_colors.white + 'confirm' + loc_colors.material_iron + ']'),
 		description: '%chat.help.resetoffline',
 		role: 'owner'
 	}
 ];
-
-/** Описание магазина с текущим балансом обычных монет. */
-export const shopBalance = (player, description) => `${description}\n\n%menu.shop.balance ${getScore(player, 'money')} \ue152`;
