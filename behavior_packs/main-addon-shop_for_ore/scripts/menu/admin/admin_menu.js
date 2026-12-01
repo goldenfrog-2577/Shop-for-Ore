@@ -270,8 +270,9 @@ function playersMenu(player) {
 function playerRegistryMenu(player, page = 0) {
 	if (!registryAllowed(player)) return;
 	const connected = [...world.getPlayers()];
-	const online = connected.filter(p => !isBot(p)).sort((a, b) =>
-		Number(b.name === player.name) - Number(a.name === player.name) || a.name.localeCompare(b.name));
+	// Бот виден в реестре, только пока он в мире — последним в списке
+	const online = connected.sort((a, b) => Number(b.name === player.name) - Number(a.name === player.name)
+		|| Number(isBot(a)) - Number(isBot(b)) || a.name.localeCompare(b.name));
 	const offline = [...offlineProfiles(new Set(connected.map(p => p.name))).keys()].sort((a, b) => a.localeCompare(b));
 	const records = online.map(p => ({ name: p.name, status: p.name === player.name ? 'self' : 'online' }))
 		.concat(offline.map(name => ({ name, status: 'offline' })));

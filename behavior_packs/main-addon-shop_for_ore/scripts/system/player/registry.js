@@ -43,13 +43,43 @@ function participants(id) {
 	} catch { return []; }
 }
 
+// Ник ушедшего игрока Bedrock отдаёт заглушкой offlinePlayerName, поэтому реестр сам помнит ник
+// по номеру участника табло; номера ботов храним отдельно — после деспавна бот не становится «офлайн-игроком».
+const NAMES = 'sfo:registry_names';
+const BOT_IDS = 'sfo:registry_bots';
+const OFFLINE_NAME = /^%?commands\.scoreboard\.players\.offlinePlayerName\b/;
+const stored = {};
+
+function storedMap(key) {
+	if (!stored[key]) {
+		try {
+			const raw = world.getDynamicProperty(key);
+			stored[key] = typeof raw === 'string' ? JSON.parse(raw) : {};
+		} catch { stored[key] = {}; }
+	}
+	return stored[key];
+}
+
+function remember(key, id, value) {
+	const map = storedMap(key);
+	if (id === undefined || map[id] === value) return;
+	map[id] = value;
+	try {
+		world.setDynamicProperty(key, JSON.stringify(map));
+	} catch (error) {
+		console.warn('[Shop for Ore] Player registry: ' + (error?.message ?? error));
+	}
+}
+
 export function offlineProfiles(online) {
 	const records = new Map();
+	const names = storedMap(NAMES), bots = storedMap(BOT_IDS);
 	for (const id of ['money', REGISTRY]) {
 		for (const identity of participants(id)) {
-			const name = identity.displayName;
-			// Bedrock может вернуть ключ локализации вместо ника участника табло.
-			if (!name || /^%?commands\.scoreboard\.players\.offlinePlayerName\b/.test(name) || online.has(name)) continue;
+			if (bots[identity.id]) continue;
+			let name = identity.displayName;
+			if (!name || OFFLINE_NAME.test(name)) name = names[identity.id];
+			if (!name || online.has(name)) continue;
 			records.set(name, identity);
 		}
 	}
@@ -73,7 +103,9 @@ export function offlineProfile(identity) {
 
 // Сохраняем только поля, которых нет в игровых табло, после успешного входа.
 export function saveRegistryProfile(player) {
-	if (isBot(player) || isPending(player) || !player.hasTag('auth:done')) return;
+	if (isBot(player)) return remember(BOT_IDS, player.scoreboardIdentity?.id, 1);
+	if (isPending(player) || !player.hasTag('auth:done')) return;
+	remember(NAMES, player.scoreboardIdentity?.id, player.name);
 	try {
 		if (!world.scoreboard.getObjective(REGISTRY)) world.scoreboard.addObjective(REGISTRY, REGISTRY);
 		const warns = Math.max(0, Math.min(3, Math.floor(getWarns(player))));

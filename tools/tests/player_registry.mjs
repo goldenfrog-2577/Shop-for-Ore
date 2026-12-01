@@ -9,17 +9,17 @@ const source = file => fs.readFileSync(new URL('scripts/' + file, bp), 'utf8')
 const owner = { name: 'Owner', role: 'owner', tags: ['auth:done'] };
 const online = { name: 'Alice', role: 'player', tags: ['auth:done', 'auth:hash:secret', 'auth:salt:secret', 'password:secret', 'ach:welcome', 'sys:guided', 'sys:wipe:1', 'player', 'player:board', 'unprefixed_tag'] };
 for (const player of [owner, online]) {
-	player.scoreboardIdentity = { displayName: player.name, type: 'Player' };
+	player.scoreboardIdentity = { id: player === owner ? 1 : 2, displayName: player.name, type: 'Player' };
 	player.location = { x: -4.1, y: 1, z: 0 };
 	player.dimension = { id: 'minecraft:overworld' };
 	player.hasTag = tag => player.tags.includes(tag);
 	player.getTags = () => player.tags;
 }
-const former = { displayName: 'Former', type: 'player' };
-const botIdentity = { displayName: 'TestBot', type: 'player' };
+const former = { id: 3, displayName: 'Former', type: 'player' };
+const botIdentity = { id: 4, displayName: 'TestBot', type: 'player' };
 const bot = { name: 'TestBot', scoreboardIdentity: botIdentity, hasTag: tag => tag === 'sys:bot' };
-const unnamed = { displayName: 'commands.scoreboard.players.offlinePlayerName', type: 'player' };
-const unnamedTranslated = { displayName: '%commands.scoreboard.players.offlinePlayerName', type: 'player' };
+const unnamed = { id: 5, displayName: 'commands.scoreboard.players.offlinePlayerName', type: 'player' };
+const unnamedTranslated = { id: 6, displayName: '%commands.scoreboard.players.offlinePlayerName', type: 'player' };
 const fake = { displayName: 'Timer', type: 'FakePlayer' };
 const tables = new Map();
 for (const [id, current, previous] of [['money', 100, 0], ['lvl', 1, 40], ['xp', 0, 350], ['xp_need', 100, 0], ['vip_coins', 20, 508], ['rebirth', 0, 1], ['play_seconds', 65, 151617]]) {
@@ -37,8 +37,9 @@ const objective = id => tables.has(id) ? {
 	}
 } : undefined;
 let players = [owner, online, bot], menu, snapshot;
+const props = {};
 const context = {
-	world: { getPlayers: () => players.values(), beforeEvents: { itemUse: { subscribe() {} } }, scoreboard: {
+	world: { getPlayers: () => players.values(), getDynamicProperty: key => props[key], setDynamicProperty: (key, value) => { props[key] = value; }, beforeEvents: { itemUse: { subscribe() {} } }, scoreboard: {
 		getObjective: objective, addObjective: id => tables.set(id, new Map())
 	} },
 	system: { runInterval: fn => { snapshot = fn; } },
@@ -75,9 +76,13 @@ assert.match(menu.items[0].text,/Owner.*\n.*status\.self/);
 assert.match(menu.items[0].text, /§2■§r .*status\.self/);
 assert.ok(menu.items.some(item => item.text.includes('Alice') && item.text.includes('§2■§r %admin.players.registry.status.online')));
 assert.ok(menu.items.some(item => item.text.includes('Former') && item.text.includes('§c■§r %admin.players.registry.status.offline')));
-assert.ok(!menu.items.some(item => /Timer|TestBot|offlinePlayerName/.test(item.text)));
+assert.ok(!menu.items.some(item => /Timer|offlinePlayerName/.test(item.text)));
+// Бот виден, пока он в мире: последним среди тех, кто в сети
+const at = name => menu.items.findIndex(item => item.text.includes(name));
+assert.match(menu.items[at('TestBot')].text, /status\.online/);
+assert.ok(at('Alice') < at('TestBot') && at('TestBot') < at('Former'));
+snapshot();
 players = [owner, online];
-tables.get('money').delete(botIdentity);
 context.openRegistry(owner);
 assert.ok(!menu.items.some(item => /TestBot|offlinePlayerName/.test(item.text)));
 assert.ok(menu.items.some(item => item.text.includes('Former')));
@@ -113,6 +118,8 @@ assert.match(menu.body, /§aVIP/);
 assert.match(menu.body, /\ue128/);
 assert.match(menu.body, /vip_coins §e20/);
 players = [owner];
+// Ушедший игрок: Bedrock отдаёт заглушку вместо ника — реестр берёт запомненный ник
+online.scoreboardIdentity.displayName = 'commands.scoreboard.players.offlinePlayerName';
 click('.refresh');
 assert.match(menu.body, /\.snapshot/);
 assert.match(menu.body, /§aVIP/);
