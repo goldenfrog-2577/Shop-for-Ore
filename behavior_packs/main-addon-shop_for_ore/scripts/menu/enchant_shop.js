@@ -67,8 +67,8 @@ const shortId = (typeId) => typeId.replace('minecraft:', '');
 const NAME_KEYS = { carrot_on_a_stick: 'carrotOnAStick' };
 export const nameKey = (typeId) => `item.${NAME_KEYS[shortId(typeId)] ?? shortId(typeId)}.name`;
 // Иконка предмета: textures/items/<id>, у золотых, деревянных, лука, арбалета и удочки в ванили другие имена файлов.
-// У щита отдельной иконки предмета в ванили нет — кнопка без значка
-const itemIcon = (typeId) => shortId(typeId) === 'shield' ? undefined
+// У щита иконки в textures/items нет (предмет рисуется моделью) — берём ванильный силуэт щита из слота брони
+const itemIcon = (typeId) => shortId(typeId) === 'shield' ? 'textures/ui/empty_armor_slot_shield'
 	: `textures/items/${shortId(typeId).replace(/^golden_/, 'gold_').replace(/^wooden_/, 'wood_').replace(/^bow$/, 'bow_standby').replace(/^fishing_rod$/, 'fishing_rod_uncast').replace(/^crossbow$/, 'crossbow_standby')}`;
 
 // Коллекционные головы уже зачарованы у VIP-торговца и не входят в ассортимент чар.
