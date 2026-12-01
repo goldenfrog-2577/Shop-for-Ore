@@ -23,5 +23,15 @@ const tags=['cosmetic:trail:note','fx:trail:note'],walker={name:'W',dimension,lo
 ctx.world.getPlayers=()=>[walker].values();
 spawned.length=0;for(let i=0;i<4;i++)ticks[0]();walker.location={x:2,y:0,z:0};for(let i=0;i<4;i++)ticks[0]();
 assert.equal(spawned[0]?.id,'minecraft:note_particle');assert.ok(['red','green','blue'].every(c=>typeof spawned[0].vars['variable.note_color'][c]==='number'));
+// Превью при выборе — облако во всех категориях (не одна частица)
+{
+	let menu;ctx.showMenu=(p,t,b,items)=>{menu=items;};ctx.vipMark=(p,t)=>t;
+	const owner={name:'O',dimension,location:{x:0,y:0,z:0},tags:new Set(['cosmetic:trail:heart','cosmetic:sell:heart','cosmetic:death:totem']),getTags(){return[...this.tags];},hasTag(t){return this.tags.has(t);},addTag(t){this.tags.add(t);},removeTag(t){this.tags.delete(t);}};
+	for(const [kind,id] of [['trail','heart'],['sell','heart'],['death','totem']]){
+		ctx.cosmeticsMenu(owner,()=>{});menu.find(i=>i.text.endsWith('.'+kind)).run();
+		spawned.length=0;menu.find(i=>i.text.startsWith(`%cosmetics.${kind}.${id}`)).run();
+		assert.ok(spawned.length>=9,`${kind}: preview cloud (${spawned.length})`);
+	}
+}
 unloaded=true;assert.doesNotThrow(()=>die('dragon'));
 console.log('PASS: note, soul and dragon breath particles get their Molang variables; unloaded chunks are ignored.');

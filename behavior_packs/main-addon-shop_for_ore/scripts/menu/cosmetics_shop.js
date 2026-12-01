@@ -150,9 +150,9 @@ function fxMenu(player, kind, back) {
 		if (!owns(player, kind, e.id) && !buy(player, kind, e.id, e.price, '', `cosmetics.${kind}.${e.id}`)) return;
 		setFx(player, kind, e.id);
 		tell(player, `chat.shop.cosmetics.selected.${kind}`, { translate: `cosmetics.${kind}.${e.id}` });
-		// Показать сразу, как это выглядит
+		// Показать сразу, как это выглядит, — облаком вокруг игрока (одна частица у пояса была почти не видна)
 		if (kind === 'death') burst(player.dimension, player.location, e.particle);
-		else particleAt(player.dimension, player.location.x, player.location.y + 1, player.location.z, e.particle);
+		else sellCloud(player.dimension, player.location, e.particle);
 	};
 	showMenu(player, `%menu.shop.cosmetics.${kind}.title`, body(player, kind), [
 		{ text: '%menu.shop.cosmetics.off', icon: 'textures/ui/cancel', run: () => { setFx(player, kind, undefined); tell(player, `chat.shop.cosmetics.off.${kind}`); } },
