@@ -1,4 +1,5 @@
 // Зачарование предмета из инвентаря без магазина; доступны только персоналу с правами администратора.
+// Цель (target) — свой инвентарь, другой игрок или бот (Меню админа → Игроки / Бот).
 import { EnchantmentTypes } from '@minecraft/server';
 import { hasRole, tell, loc_colors } from '../../utils.js';
 import { showMenu, showModal, modal, backButton } from '../common/forms.js';
@@ -28,9 +29,10 @@ export function adminEnchantOptions(item) {
 }
 
 // Форма открывается отдельно от применения: перед записью повторно проверяем слот и тип предмета.
-export function applyAdminEnchant(player, slot, expectedType, enchantId, rawLevel) {
+export function applyAdminEnchant(player, slot, expectedType, enchantId, rawLevel, target = player) {
 	if (!hasRole(player, 'admin')) return tell(player, 'chat.cmd.error.no_permission');
-	const container = inventory(player), item = container.getItem(slot);
+	if (!target || target.isValid === false) return tell(player, 'chat.cmd.error.offline', target?.name ?? '');
+	const container = inventory(target), item = container.getItem(slot);
 	if (!item || item.typeId !== expectedType) return tell(player, 'chat.shop.item_enchant.error.changed');
 	const e = adminEnchantOptions(item).find(e => e.id === enchantId), level = Number(rawLevel);
 	if (!e || !Number.isInteger(level) || level < 0 || level > e.max) return tell(player, 'chat.admin.enchant.error');
@@ -44,21 +46,22 @@ export function applyAdminEnchant(player, slot, expectedType, enchantId, rawLeve
 		tell(player, 'chat.admin.enchant.done');
 	} catch { tell(player, 'chat.admin.enchant.error'); }
 }
-export function adminEnchantMenu(player, back) {
+export function adminEnchantMenu(player, back, target = player) {
 	if (!hasRole(player, 'admin')) return tell(player, 'chat.cmd.error.no_permission');
-	const container = inventory(player), items = [];
+	if (!target || target.isValid === false) return tell(player, 'chat.cmd.error.offline', target?.name ?? '');
+	const container = inventory(target), items = [];
 	for (let slot = 0; slot < container.size; slot++) {
 		const item = container.getItem(slot);
 		if (!adminEnchantOptions(item).length) continue;
-		items.push({ text: `${item.nameTag || '%' + nameKey(item.typeId)}\n${loc_colors.reset}%admin.enchant.slot ${slot + 1}`, icon: 'textures/items/book_enchanted', run: () => choose(player, slot, item.typeId, () => adminEnchantMenu(player, back)) });
+		items.push({ text: `${item.nameTag || '%' + nameKey(item.typeId)}\n${loc_colors.reset}%admin.enchant.slot ${slot + 1}`, icon: 'textures/items/book_enchanted', run: () => choose(player, slot, item.typeId, () => adminEnchantMenu(player, back, target), target) });
 	}
 	showMenu(player, '%admin.enchant.title', items.length ? '%admin.enchant.body' : '%admin.enchant.empty', [...items, backButton(back)], back);
 }
-function choose(player, slot, typeId, back) {
-	const item = inventory(player).getItem(slot);
+function choose(player, slot, typeId, back, target) {
+	const item = inventory(target).getItem(slot);
 	if (!item || item.typeId !== typeId) return tell(player, 'chat.shop.item_enchant.error.changed');
 	const options = adminEnchantOptions(item);
 	const form = modal('%admin.enchant.title').dropdown('%admin.enchant.choose', options.map(e => '%' + e.name + (' ' + loc_colors.white + '(0–') + e.max + ')'), { defaultValueIndex: 0 })
 		.textField('%admin.enchant.level', '1', { defaultValue: '1' });
-	showModal(player, form, ([i,level]) => applyAdminEnchant(player, slot, typeId, options[i]?.id, level), back);
+	showModal(player, form, ([i,level]) => applyAdminEnchant(player, slot, typeId, options[i]?.id, level, target), back);
 }

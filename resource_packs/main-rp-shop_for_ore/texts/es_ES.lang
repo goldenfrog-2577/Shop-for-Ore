@@ -1603,6 +1603,12 @@ admin.announce.title=§l§8Admin » Anuncios
 admin.announce.body=§iEscribe un mensaje para todos los jugadores. Lo verá todo el servidor:
 admin.announce.placeholder=§iEscribe el texto...
 chat.admin.error.no_players=§r §l§cERROR!§r §8» §iNo hay jugadores sin rol a los que teletransportarse
+admin.slots.inventory=Inventario
+chat.admin.player.effect.added=§r §iCMD §8» §iEl jugador §f%1$s§r§i recibió el efecto: §f%2$s§i, nivel §e%3$s§i (%4$s)
+chat.admin.player.effect.cleared=§r §iCMD §8» §iSe quitaron todos los efectos al jugador §f%1$s§r§i
+chat.admin.player.slots.set=§r §iCMD §8» §iEl jugador §f%1$s§r§i recibió el objeto §e%2$s
+chat.admin.player.slots.cleared=§r §iCMD §8» §iJugador §f%1$s§r§i: espacio vaciado — §e%2$s
+chat.admin.player.inventory.cleared=§r §iCMD §8» §iJugador §f%1$s§r§i: inventario vaciado
 
 ## --- MENÚ DE ADMINISTRADOR: JUGADORES ---
 ##   admin.players.*, chat.admin.vip.*
@@ -1695,6 +1701,10 @@ admin.players.button.vip_give=§8Dar VIP
 admin.players.button.vip_take=§8Quitar VIP
 admin.players.button.resetpass=§8Restablecer contraseña
 admin.players.resetpass.body=§iEl jugador tendrá que crear una contraseña nueva. Conservará su progreso. ¿Continuar?
+admin.players.button.clear_inventory=§8Vaciar inventario
+admin.players.clear_inventory.body=§iSe vaciarán el inventario, la armadura y la mano secundaria del jugador. Los objetos no se pueden recuperar. ¿Continuar?
+admin.players.effects.title=§l§8Jugador » Efectos
+admin.players.slots.title=§l§8Jugador » Casillas
 admin.players.money.title=§l§8Menú de admin >> Monedas
 admin.players.color.title=§l§8Admin » Color
 admin.players.color.kind=§iElige qué colorear:

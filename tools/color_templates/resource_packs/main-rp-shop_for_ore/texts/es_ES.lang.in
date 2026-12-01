@@ -1603,6 +1603,12 @@ admin.announce.title={{loc:bold}}{{loc:dark_gray}}Admin » Anuncios
 admin.announce.body={{loc:material_iron}}Escribe un mensaje para todos los jugadores. Lo verá todo el servidor:
 admin.announce.placeholder={{loc:material_iron}}Escribe el texto...
 chat.admin.error.no_players={{loc:reset}} {{loc:bold}}{{loc:red}}ERROR!{{loc:reset}} {{loc:dark_gray}}» {{loc:material_iron}}No hay jugadores sin rol a los que teletransportarse
+admin.slots.inventory=Inventario
+chat.admin.player.effect.added={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}El jugador {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} recibió el efecto: {{loc:white}}%2$s{{loc:material_iron}}, nivel {{loc:yellow}}%3$s{{loc:material_iron}} (%4$s)
+chat.admin.player.effect.cleared={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Se quitaron todos los efectos al jugador {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}}
+chat.admin.player.slots.set={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}El jugador {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} recibió el objeto {{loc:yellow}}%2$s
+chat.admin.player.slots.cleared={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Jugador {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}}: espacio vaciado — {{loc:yellow}}%2$s
+chat.admin.player.inventory.cleared={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Jugador {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}}: inventario vaciado
 
 ## --- MENÚ DE ADMINISTRADOR: JUGADORES ---
 ##   admin.players.*, chat.admin.vip.*
@@ -1695,6 +1701,10 @@ admin.players.button.vip_give={{loc:dark_gray}}Dar VIP
 admin.players.button.vip_take={{loc:dark_gray}}Quitar VIP
 admin.players.button.resetpass={{loc:dark_gray}}Restablecer contraseña
 admin.players.resetpass.body={{loc:material_iron}}El jugador tendrá que crear una contraseña nueva. Conservará su progreso. ¿Continuar?
+admin.players.button.clear_inventory={{loc:dark_gray}}Vaciar inventario
+admin.players.clear_inventory.body={{loc:material_iron}}Se vaciarán el inventario, la armadura y la mano secundaria del jugador. Los objetos no se pueden recuperar. ¿Continuar?
+admin.players.effects.title={{loc:bold}}{{loc:dark_gray}}Jugador » Efectos
+admin.players.slots.title={{loc:bold}}{{loc:dark_gray}}Jugador » Casillas
 admin.players.money.title={{loc:bold}}{{loc:dark_gray}}Menú de admin >> Monedas
 admin.players.color.title={{loc:bold}}{{loc:dark_gray}}Admin » Color
 admin.players.color.kind={{loc:material_iron}}Elige qué colorear:

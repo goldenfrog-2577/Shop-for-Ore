@@ -1603,6 +1603,12 @@ admin.announce.title={{loc:bold}}{{loc:dark_gray}}Меню админа » Об�
 admin.announce.body={{loc:material_iron}}Напиши сообщение для всех игроков. Оно отобразится всему серверу:
 admin.announce.placeholder={{loc:material_iron}}Введи текст...
 chat.admin.error.no_players={{loc:reset}} {{loc:bold}}{{loc:red}}ERROR!{{loc:reset}} {{loc:dark_gray}}» {{loc:material_iron}}Нет игроков без роли, к которым можно телепортироваться
+admin.slots.inventory=Инвентарь
+chat.admin.player.effect.added={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Игроку {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} наложен эффект: {{loc:white}}%2$s{{loc:material_iron}}, уровень {{loc:yellow}}%3$s{{loc:material_iron}} (%4$s)
+chat.admin.player.effect.cleared={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}С игрока {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} сняты все эффекты
+chat.admin.player.slots.set={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Игроку {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} выдан предмет {{loc:yellow}}%2$s
+chat.admin.player.slots.cleared={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}У игрока {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} очищен слот: {{loc:yellow}}%2$s
+chat.admin.player.inventory.cleared={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Инвентарь игрока {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} очищен
 
 ## --- МЕНЮ АДМИНИСТРАТОРА: ИГРОКИ ---
 ##   admin.players.*, chat.admin.vip.*
@@ -1695,6 +1701,10 @@ admin.players.button.vip_give={{loc:dark_gray}}Выдать VIP
 admin.players.button.vip_take={{loc:dark_gray}}Снять VIP
 admin.players.button.resetpass={{loc:dark_gray}}Сбросить пароль
 admin.players.resetpass.body={{loc:material_iron}}Игроку придётся задать новый пароль. Прогресс сохранится. Продолжить?
+admin.players.button.clear_inventory={{loc:dark_gray}}Очистить инвентарь
+admin.players.clear_inventory.body={{loc:material_iron}}Инвентарь, броня и вторая рука игрока будут очищены. Вернуть предметы нельзя. Продолжить?
+admin.players.effects.title={{loc:bold}}{{loc:dark_gray}}Игрок » Эффекты
+admin.players.slots.title={{loc:bold}}{{loc:dark_gray}}Игрок » Слоты
 admin.players.money.title={{loc:bold}}{{loc:dark_gray}}Меню админа » Монеты
 admin.players.color.title={{loc:bold}}{{loc:dark_gray}}Меню админа » Цвет
 admin.players.color.kind={{loc:material_iron}}Что покрасить:

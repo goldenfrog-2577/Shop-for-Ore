@@ -1603,6 +1603,12 @@ admin.announce.title={{loc:bold}}{{loc:dark_gray}}Меню адміна » Ог�
 admin.announce.body={{loc:material_iron}}Напиши повідомлення для всіх гравців. Його побачить увесь сервер:
 admin.announce.placeholder={{loc:material_iron}}Введи текст...
 chat.admin.error.no_players={{loc:reset}} {{loc:bold}}{{loc:red}}ERROR!{{loc:reset}} {{loc:dark_gray}}» {{loc:material_iron}}Немає гравців без ролі, до яких можна телепортуватися
+admin.slots.inventory=Інвентар
+chat.admin.player.effect.added={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Гравцеві {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} накладено ефект: {{loc:white}}%2$s{{loc:material_iron}}, рівень {{loc:yellow}}%3$s{{loc:material_iron}} (%4$s)
+chat.admin.player.effect.cleared={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}З гравця {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} знято всі ефекти
+chat.admin.player.slots.set={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Гравцеві {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} видано предмет {{loc:yellow}}%2$s
+chat.admin.player.slots.cleared={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}У гравця {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} очищено слот: {{loc:yellow}}%2$s
+chat.admin.player.inventory.cleared={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Інвентар гравця {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} очищено
 
 ## --- МЕНЮ АДМІНІСТРАТОРА: ГРАВЦІ ---
 ##   admin.players.*, chat.admin.vip.*
@@ -1695,6 +1701,10 @@ admin.players.button.vip_give={{loc:dark_gray}}Видати VIP
 admin.players.button.vip_take={{loc:dark_gray}}Зняти VIP
 admin.players.button.resetpass={{loc:dark_gray}}Скинути пароль
 admin.players.resetpass.body={{loc:material_iron}}Гравцеві доведеться задати новий пароль. Прогрес збережеться. Продовжити?
+admin.players.button.clear_inventory={{loc:dark_gray}}Очистити інвентар
+admin.players.clear_inventory.body={{loc:material_iron}}Інвентар, броню й другу руку гравця буде очищено. Повернути предмети не можна. Продовжити?
+admin.players.effects.title={{loc:bold}}{{loc:dark_gray}}Гравець » Ефекти
+admin.players.slots.title={{loc:bold}}{{loc:dark_gray}}Гравець » Слоти
 admin.players.money.title={{loc:bold}}{{loc:dark_gray}}Меню адміна >> Монети
 admin.players.color.title={{loc:bold}}{{loc:dark_gray}}Меню адміна » Колір
 admin.players.color.kind={{loc:material_iron}}Що пофарбувати:

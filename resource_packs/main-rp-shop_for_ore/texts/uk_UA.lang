@@ -1603,6 +1603,12 @@ admin.announce.title=§l§8Меню адміна » Оголошення
 admin.announce.body=§iНапиши повідомлення для всіх гравців. Його побачить увесь сервер:
 admin.announce.placeholder=§iВведи текст...
 chat.admin.error.no_players=§r §l§cERROR!§r §8» §iНемає гравців без ролі, до яких можна телепортуватися
+admin.slots.inventory=Інвентар
+chat.admin.player.effect.added=§r §iCMD §8» §iГравцеві §f%1$s§r§i накладено ефект: §f%2$s§i, рівень §e%3$s§i (%4$s)
+chat.admin.player.effect.cleared=§r §iCMD §8» §iЗ гравця §f%1$s§r§i знято всі ефекти
+chat.admin.player.slots.set=§r §iCMD §8» §iГравцеві §f%1$s§r§i видано предмет §e%2$s
+chat.admin.player.slots.cleared=§r §iCMD §8» §iУ гравця §f%1$s§r§i очищено слот: §e%2$s
+chat.admin.player.inventory.cleared=§r §iCMD §8» §iІнвентар гравця §f%1$s§r§i очищено
 
 ## --- МЕНЮ АДМІНІСТРАТОРА: ГРАВЦІ ---
 ##   admin.players.*, chat.admin.vip.*
@@ -1695,6 +1701,10 @@ admin.players.button.vip_give=§8Видати VIP
 admin.players.button.vip_take=§8Зняти VIP
 admin.players.button.resetpass=§8Скинути пароль
 admin.players.resetpass.body=§iГравцеві доведеться задати новий пароль. Прогрес збережеться. Продовжити?
+admin.players.button.clear_inventory=§8Очистити інвентар
+admin.players.clear_inventory.body=§iІнвентар, броню й другу руку гравця буде очищено. Повернути предмети не можна. Продовжити?
+admin.players.effects.title=§l§8Гравець » Ефекти
+admin.players.slots.title=§l§8Гравець » Слоти
 admin.players.money.title=§l§8Меню адміна >> Монети
 admin.players.color.title=§l§8Меню адміна » Колір
 admin.players.color.kind=§iЩо пофарбувати:

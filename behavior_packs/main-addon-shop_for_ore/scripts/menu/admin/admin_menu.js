@@ -397,6 +397,28 @@ function playerActions(player, target, openProfile = () => playersMenu(player)) 
 		{ text: '%admin.players.button.money', icon: 'textures/items/gold_ingot', run: () => playerMoney(player, target) },
 		...(target.hasTag('role:bot') ? [] : [{ text: '%admin.players.button.color', icon: 'textures/items/dye_powder_pink', run: () => playerColor(player, target) }])
 	);
+	// Эффекты, зачарования, слоты и инвентарь — только администратору и выше
+	if (hasRole(player, 'admin')) {
+		const kind = target.hasTag('role:bot') ? 'bot' : 'player', again = () => playerActions(player, target, openProfile);
+		const live = () => findPlayer(name);
+		items.push(
+			{ text: '%admin.main.button.effects', icon: 'textures/items/potion_bottle_confusion', run: () => effectsForm(player, kind, name, live, again) },
+			{ text: '%admin.bot.button.clear_effects', icon: 'textures/items/bucket_milk', run: () => {
+				const t = live();
+				if (!t) return targetGone(player, kind, name);
+				run(t, 'effect @s clear');
+				t.removeTag('state:invis');
+				tell(player, `chat.admin.${kind}.effect.cleared`, name);
+			} },
+			{ text: '%admin.tools.button.enchant', icon: 'textures/items/book_enchanted', run: () => adminEnchantMenu(player, again, live()) },
+			{ text: '%admin.bot.button.slots', icon: 'textures/items/iron_chestplate', run: () => slotsForm(player, kind, name, live, again) },
+			...(kind === 'bot' ? [] : [{ text: '%admin.players.button.clear_inventory', icon: 'textures/blocks/barrier', run: () => confirm(player, WARN_TITLE, '%admin.players.clear_inventory.body', () => {
+				if (!live()) return targetGone(player, kind, name);
+				run(player, `clear "${name}"`);
+				tell(player, 'chat.admin.player.inventory.cleared', name);
+			}, again) }])
+		);
+	}
 	if (!self) {
 		const muted = muteMinutesLeft(target) > 0;
 		items.push(
@@ -671,6 +693,7 @@ export function botMenu(player) {
 		{ text: '%admin.bot.button.guide', icon: 'textures/items/book_normal', run: () => botGuide(player) },
 		{ text: '%admin.main.button.effects', icon: 'textures/items/potion_bottle_confusion', run: () => botEffects(player) },
 		{ text: '%admin.bot.button.clear_effects', icon: 'textures/items/bucket_milk', run: () => { run(bot, 'effect @s clear'); tell(player, 'chat.admin.bot.effect.cleared', bot.name); } },
+		{ text: '%admin.tools.button.enchant', icon: 'textures/items/book_enchanted', run: () => adminEnchantMenu(player, () => botMenu(player), getBot()) },
 	] : [{ text: '%admin.bot.button.spawn', icon: 'textures/server_icons/steve', run: async () => { const bot = await spawnBot(player); tell(player, bot ? 'chat.admin.bot.spawned' : 'chat.admin.bot.error.spawn', name); if (bot) botMenu(player); } }];
 	items.push(toggle('totem', 'totem', 'textures/items/totem'), toggle('returnOnLoad', 'return', 'textures/ui/refresh_light'),
 		{ text: '%admin.bot.button.rename', icon: 'textures/items/name_tag', run: () => botRename(player) },
@@ -762,20 +785,28 @@ const EFFECT_SECONDS = [30, 60, 300, 600, 1800, 1000000];
 const secondsLabel = (s) => s >= 1000000 ? '\ue12c %admin.bot.effects.infinite'
 	: s < 60 ? `\ue12c ${s} %admin.bot.effects.sec` : `\ue12c ${s / 60} %admin.bot.effects.min`;
 
+// Эффекты, слоты, чары и очистка — общие формы для бота и игрока. kind — 'bot' или 'player' (заголовки и сообщения),
+// getTarget — найти цель заново: бот мог исчезнуть, игрок — выйти, пока открыта форма
+const targetGone = (player, kind, name) => kind === 'bot' ? tell(player, 'chat.admin.bot.error.absent') : tell(player, 'chat.cmd.error.offline', name);
+const formSection = (kind) => kind === 'bot' ? 'bot' : 'players';
+
 function botEffects(player) {
-	const form = modal('%admin.bot.effects.title')
+	effectsForm(player, 'bot', getBotName(), getBot, () => botMenu(player));
+}
+function effectsForm(player, kind, name, getTarget, back) {
+	const form = modal(`%admin.${formSection(kind)}.effects.title`)
 		.dropdown('%admin.bot.effects.effect', BOT_EFFECTS.map(id => `%effect.${id}.name`), { defaultValueIndex: 0 })
 		.slider('%admin.bot.effects.level', 0, 255, { valueStep: 1, defaultValue: 0 })
 		.dropdown('%admin.boosts.boost.minutes', EFFECT_SECONDS.map(secondsLabel), { defaultValueIndex: 1 })
 		.toggle('%admin.bot.effects.hide', { defaultValue: false });
 	showModal(player, form, ([effect, level, time, hide]) => {
-		const bot = getBot();
-		if (!bot) return tell(player, 'chat.admin.bot.error.absent');
+		const target = getTarget();
+		if (!target) return targetGone(player, kind, name);
 		const id = BOT_EFFECTS[effect], seconds = EFFECT_SECONDS[time];
-		run(bot, `effect @s ${id} ${seconds} ${Math.round(level)} ${hide ? 'true' : 'false'}`);
-		tell(player, 'chat.admin.bot.effect.added', bot.name, { translate: `effect.${id}.name` }, String(level + 1),
+		run(target, `effect @s ${id} ${seconds} ${Math.round(level)} ${hide ? 'true' : 'false'}`);
+		tell(player, `chat.admin.${kind}.effect.added`, target.name, { translate: `effect.${id}.name` }, String(level + 1),
 			seconds >= 1000000 ? { translate: 'admin.bot.effects.infinite' } : { rawtext: [{ text: String(seconds < 60 ? seconds : seconds / 60) + ' ' }, { translate: seconds < 60 ? 'admin.bot.effects.sec' : 'admin.bot.effects.min' }] });
-	}, () => botMenu(player));
+	}, back);
 }
 
 // Слоты бота: хотбар 1–9, вторая рука, броня. Пустой ID — очистить слот. Для хотбара можно сразу выбрать слот в руку
@@ -792,37 +823,45 @@ const slotName = (slot) => {
 	const [key, num] = slot.label.slice(1).split(' ');
 	return { rawtext: [{ translate: key }, { text: num ? ` ${num}` : '' }] };
 };
+// Игроку — ещё и 27 ячеек инвентаря
+export const PLAYER_SLOTS = [...BOT_SLOTS,
+	...Array.from({ length: 27 }, (_, i) => ({ id: `inventory${i + 1}`, slot: `slot.inventory ${i}`, label: `%admin.slots.inventory ${i + 1}` }))];
 function botSlots(player) {
-	const form = modal('%admin.bot.slots.title')
-		.dropdown('%admin.bot.slots.slot', BOT_SLOTS.map(s => s.label), { defaultValueIndex: 0 })
+	slotsForm(player, 'bot', getBotName(), getBot, () => botMenu(player));
+}
+function slotsForm(player, kind, name, getTarget, back) {
+	const slots = kind === 'bot' ? BOT_SLOTS : PLAYER_SLOTS;
+	const form = modal(`%admin.${formSection(kind)}.slots.title`)
+		.dropdown('%admin.bot.slots.slot', slots.map(s => s.label), { defaultValueIndex: 0 })
 		.textField('%admin.bot.slots.id', 'minecraft:diamond_sword')
 		.textField('%admin.item.count', '1', { defaultValue: '1' })
 		.textField('%admin.item.data', '0', { defaultValue: '0' })
 		.toggle('%admin.bot.slots.select', { defaultValue: true });
 	showModal(player, form, ([slotIndex, id, count, data, select]) => {
-		const bot = getBot();
-		if (!bot) return tell(player, 'chat.admin.bot.error.absent');
-		const slot = BOT_SLOTS[slotIndex];
-		const target = `replaceitem entity "${bot.name}" ${slot.slot}`;
+		const entity = getTarget();
+		if (!entity) return targetGone(player, kind, name);
+		const slot = slots[slotIndex];
+		// Запомнить предмет бота — после перезахода в мир бот получит его заново (system/bot/bot.js)
+		const remember = (item) => { if (kind === 'bot') rememberBotItem(slot.slot, item); };
+		const target = `replaceitem entity "${entity.name}" ${slot.slot}`;
 		if (select && slot.hotbar !== undefined) {
-			try { bot.selectedSlotIndex = slot.hotbar; } catch { /* у бота нет выбора слота */ }
+			try { entity.selectedSlotIndex = slot.hotbar; } catch { /* выбор слота недоступен */ }
 		}
 		if (!String(id ?? '').trim()) {
 			run(player, `${target} air`);
-			rememberBotItem(slot.slot);
-			return tell(player, 'chat.admin.bot.slots.cleared', bot.name, slotName(slot));
+			remember();
+			return tell(player, `chat.admin.${kind}.slots.cleared`, entity.name, slotName(slot));
 		}
 		const parsed = parseItemFields(id, count, data, 64);
 		if (parsed.error) return tell(player, parsed.error, ...(parsed.args ?? []));
 		run(player, `${target} ${parsed.id} ${parsed.count} ${parsed.data}`).then(r => {
 			if (r === undefined) tell(player, 'chat.admin.item.error.unknown', parsed.id);
 			else {
-				// Запомнить — после перезахода в мир бот получит предмет заново (system/bot/bot.js)
-				rememberBotItem(slot.slot, `${parsed.id} ${parsed.count} ${parsed.data}`);
-				tell(player, 'chat.admin.bot.slots.set', bot.name, parsed.id);
+				remember(`${parsed.id} ${parsed.count} ${parsed.data}`);
+				tell(player, `chat.admin.${kind}.slots.set`, entity.name, parsed.id);
 			}
 		});
-	}, () => botMenu(player));
+	}, back);
 }
 
 // Сообщение в общий чат от имени бота — в том же формате, что сообщения игроков (sendChatMessage из chat/chat.js)

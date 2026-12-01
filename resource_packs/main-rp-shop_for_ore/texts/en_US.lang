@@ -1603,6 +1603,12 @@ admin.announce.title=§l§8Admin Menu » Announcements
 admin.announce.body=§iWrite a message for all players. The whole server will see it:
 admin.announce.placeholder=§iEnter text...
 chat.admin.error.no_players=§r §l§cERROR!§r §8» §iNo players without a role to teleport to
+admin.slots.inventory=Inventory
+chat.admin.player.effect.added=§r §iCMD §8» §iPlayer §f%1$s§r§i got the effect: §f%2$s§i, level §e%3$s§i (%4$s)
+chat.admin.player.effect.cleared=§r §iCMD §8» §iAll effects cleared from player §f%1$s§r§i
+chat.admin.player.slots.set=§r §iCMD §8» §iPlayer §f%1$s§r§i got the item §e%2$s
+chat.admin.player.slots.cleared=§r §iCMD §8» §iPlayer §f%1$s§r§i: slot cleared — §e%2$s
+chat.admin.player.inventory.cleared=§r §iCMD §8» §iPlayer §f%1$s§r§i: inventory cleared
 
 ## --- ADMIN MENU: PLAYERS ---
 ##   admin.players.*, chat.admin.vip.*
@@ -1695,6 +1701,10 @@ admin.players.button.vip_give=§8Give VIP
 admin.players.button.vip_take=§8Remove VIP
 admin.players.button.resetpass=§8Reset password
 admin.players.resetpass.body=§iThe player will need to set a new password. Their progress will be kept. Continue?
+admin.players.button.clear_inventory=§8Clear inventory
+admin.players.clear_inventory.body=§iThe player's inventory, armor and offhand will be cleared. The items can't be restored. Continue?
+admin.players.effects.title=§l§8Player » Effects
+admin.players.slots.title=§l§8Player » Slots
 admin.players.money.title=§l§8Admin menu >> Coins
 admin.players.color.title=§l§8Admin menu » Color
 admin.players.color.kind=§iChoose what to color:

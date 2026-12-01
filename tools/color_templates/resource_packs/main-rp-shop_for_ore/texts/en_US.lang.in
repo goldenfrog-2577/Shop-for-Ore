@@ -1603,6 +1603,12 @@ admin.announce.title={{loc:bold}}{{loc:dark_gray}}Admin Menu » Announcements
 admin.announce.body={{loc:material_iron}}Write a message for all players. The whole server will see it:
 admin.announce.placeholder={{loc:material_iron}}Enter text...
 chat.admin.error.no_players={{loc:reset}} {{loc:bold}}{{loc:red}}ERROR!{{loc:reset}} {{loc:dark_gray}}» {{loc:material_iron}}No players without a role to teleport to
+admin.slots.inventory=Inventory
+chat.admin.player.effect.added={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Player {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} got the effect: {{loc:white}}%2$s{{loc:material_iron}}, level {{loc:yellow}}%3$s{{loc:material_iron}} (%4$s)
+chat.admin.player.effect.cleared={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}All effects cleared from player {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}}
+chat.admin.player.slots.set={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Player {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}} got the item {{loc:yellow}}%2$s
+chat.admin.player.slots.cleared={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Player {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}}: slot cleared — {{loc:yellow}}%2$s
+chat.admin.player.inventory.cleared={{loc:reset}} {{loc:material_iron}}CMD {{loc:dark_gray}}» {{loc:material_iron}}Player {{loc:white}}%1$s{{loc:reset}}{{loc:material_iron}}: inventory cleared
 
 ## --- ADMIN MENU: PLAYERS ---
 ##   admin.players.*, chat.admin.vip.*
@@ -1695,6 +1701,10 @@ admin.players.button.vip_give={{loc:dark_gray}}Give VIP
 admin.players.button.vip_take={{loc:dark_gray}}Remove VIP
 admin.players.button.resetpass={{loc:dark_gray}}Reset password
 admin.players.resetpass.body={{loc:material_iron}}The player will need to set a new password. Their progress will be kept. Continue?
+admin.players.button.clear_inventory={{loc:dark_gray}}Clear inventory
+admin.players.clear_inventory.body={{loc:material_iron}}The player's inventory, armor and offhand will be cleared. The items can't be restored. Continue?
+admin.players.effects.title={{loc:bold}}{{loc:dark_gray}}Player » Effects
+admin.players.slots.title={{loc:bold}}{{loc:dark_gray}}Player » Slots
 admin.players.money.title={{loc:bold}}{{loc:dark_gray}}Admin menu >> Coins
 admin.players.color.title={{loc:bold}}{{loc:dark_gray}}Admin menu » Color
 admin.players.color.kind={{loc:material_iron}}Choose what to color:
