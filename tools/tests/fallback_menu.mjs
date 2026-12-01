@@ -10,3 +10,12 @@ const shutdownReturns = [...npcMenu.matchAll(/^execute if score fallback system 
 
 assert.ok(activeReturns.length > 0, 'fallback NPCs must stay near compass holders while fallback is active');
 assert.deepEqual(shutdownReturns, activeReturns, 'every NPC must return home unconditionally when fallback ends');
+
+// Звуки как в меню сервера: клик на каждую кнопку, подтверждение у настроек и телепортов
+const dialogue = JSON.parse(fs.readFileSync(new URL('dialogue/fallback_menu.json', bp), 'utf8'));
+const buttons = dialogue['minecraft:npc_dialogue'].scenes.flatMap(s => s.buttons);
+assert.ok(buttons.length > 20);
+for (const b of buttons) assert.equal(b.commands[0], '/execute as @initiator at @s run function ui/menu_click');
+const settings = dialogue['minecraft:npc_dialogue'].scenes.find(s => s.scene_tag === 'fb_particles').buttons;
+assert.ok(settings.slice(0, 2).every(b => b.commands.includes('/execute as @initiator at @s run function ui/menu_success')));
+assert.match(fs.readFileSync(new URL('functions/ui/menu_click.mcfunction', bp), 'utf8'), /playsound random\.pop @s\[tag=!player:menu_click_off\]/);
