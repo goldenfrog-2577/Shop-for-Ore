@@ -492,8 +492,12 @@ export const ADMIN_COMMANDS = {
 		const reason = args.slice(term === undefined ? 1 : 2).join(' ');
 		const target = findPlayer(args[0]);
 		if (target) {
+			if (target.hasTag('role:bot')) {
+				tell(player, 'chat.cmd.error.bot');
+				return;
+			}
 			if (!canPunish(player, target)) return;
-			if (target.hasTag('role:bot') || target.hasTag('role:owner')) {
+			if (target.hasTag('role:owner')) {
 				tell(player, 'chat.cmd.error.self');
 				return;
 			}

@@ -403,15 +403,17 @@ function playerActions(player, target, openProfile = () => playersMenu(player)) 
 			muted
 				? { text: '%admin.players.button.unmute', icon: 'textures/ui/mute_off', run: cmd('unmute') }
 				: { text: '%admin.players.button.mute', icon: 'textures/ui/mute_on', run: () => playerTerm(player, target, 'mute', '%admin.players.mute.title', TERMS_SHORT) },
-			// Тюрьма (!jail / !unjail): срок списком и причина
-			isJailed(target)
+			// Тюрьма (!jail / !unjail): срок списком и причина. Бота нельзя посадить, кикнуть и забанить — кнопок нет
+			...(target.hasTag('role:bot') ? [] : [isJailed(target)
 				? { text: '%admin.players.button.unjail', icon: 'textures/blocks/iron_bars', run: cmd('unjail') }
-				: { text: '%admin.players.button.jail', icon: 'textures/blocks/iron_bars', run: () => playerTerm(player, target, 'jail', '%admin.players.jail.title', TERMS_SHORT) },
+				: { text: '%admin.players.button.jail', icon: 'textures/blocks/iron_bars', run: () => playerTerm(player, target, 'jail', '%admin.players.jail.title', TERMS_SHORT) }]),
 			{ text: '%admin.players.button.warn', icon: 'textures/ui/WarningGlyph', run: () => playerReason(player, target, 'warn', '%admin.players.warn.title', '%admin.players.reason') },
 			// Снять одно предупреждение (если есть)
 			...(getWarns(target) > 0 ? [{ text: '%admin.players.button.unwarn', icon: 'textures/ui/check', run: cmd('unwarn') }] : []),
-			{ text: '%admin.players.button.kick', icon: 'textures/ui/cancel', run: () => playerReason(player, target, 'kick', '%admin.players.kick.title', '%admin.players.reason_optional') },
-			{ text: '%admin.players.button.ban', icon: 'textures/ui/ErrorGlyph', run: () => playerTerm(player, target, 'ban', '%admin.players.ban.title', TERMS_LONG) }
+			...(target.hasTag('role:bot') ? [] : [
+				{ text: '%admin.players.button.kick', icon: 'textures/ui/cancel', run: () => playerReason(player, target, 'kick', '%admin.players.kick.title', '%admin.players.reason_optional') },
+				{ text: '%admin.players.button.ban', icon: 'textures/ui/ErrorGlyph', run: () => playerTerm(player, target, 'ban', '%admin.players.ban.title', TERMS_LONG) }
+			])
 		);
 		// Роль меняет только владелец, и не самому себе
 		if (hasRole(player, 'owner') && !target.hasTag('role:owner') && !target.hasTag('role:bot')) {
@@ -831,6 +833,8 @@ function botSay(player) {
 		const bot = getBot();
 		if (!text) return botMenu(player);
 		if (!bot) return tell(player, 'chat.admin.bot.error.absent');
+		// Мут бота действует и на сообщения от его имени
+		if (muteMinutesLeft(bot) > 0) return tell(player, 'chat.admin.bot.error.muted');
 		// Ограничение длины, как в обычном чате
 		if (text.length > 200) return tell(player, 'chat.error.too_long');
 		sendChatMessage(bot, text);

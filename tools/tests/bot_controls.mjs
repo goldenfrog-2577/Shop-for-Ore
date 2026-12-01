@@ -124,5 +124,11 @@ menu.items.find(item => item.text === '%admin.bot.button.guide').run();
 assert.deepEqual(guideForm, [human.name]);
 submitGuide([0]);
 assert.equal(selectedGuide, human);
+// Мут бота блокирует сообщения от его имени из меню
+let submitSay;const said=[],sayNotices=[];
+Object.assign(ui,{modal:()=>({textField(){return this;}}),showModal:(p,f,submit)=>{submitSay=submit;},sendChatMessage:(s,t)=>said.push(t),tell:(p,key)=>sayNotices.push(key),muteMinutesLeft:p=>p.hasTag('state:mute:permanent')?Infinity:0});
+const sayItem=()=>menu.items.find(item=>item.text==='%admin.bot.button.say');
+sayItem().run();submitSay(['hi']);assert.deepEqual(said,['hi']);
+bot.addTag('state:mute:permanent');sayItem().run();submitSay(['hi again']);assert.deepEqual(said,['hi']);assert.equal(sayNotices.at(-1),'chat.admin.bot.error.muted');bot.removeTag('state:mute:permanent');
 present=false;ui.menu(human);assert.ok(!menu.items.some(i=>i.text.startsWith('%admin.bot.button.sit')));assert.ok(menu.body.includes('%admin.bot.absent'));
 console.log('PASS: walk before teleport, stuck recovery, fast jumping/circling sparring, dummy HUD priority, late bot entry, native bow lifecycle and selected guide.');
