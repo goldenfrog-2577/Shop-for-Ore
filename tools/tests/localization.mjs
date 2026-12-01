@@ -135,3 +135,10 @@ for (const [index, locale] of langs.entries()) {
 	assert.ok(reward, locale + ': enchanted golden apple reward');
 	assert.equal(maps[index].get('item.appleEnchanted.name'), reward, locale + ': apple inventory name');
 }
+
+// Заголовок сообщения «§r <глиф> Раздел §8» …» — без глифа строка выбивается из стиля (настройки, музыка, ошибки)
+for (const lang of ['ru_RU', 'en_US', 'uk_UA', 'es_ES']) {
+	const text = fs.readFileSync(new URL(`../../resource_packs/main-rp-shop_for_ore/texts/${lang}.lang`, import.meta.url), 'utf8');
+	const bare = text.split(/\r?\n/).filter(l => /^chat\.[^=]+=§r (?:§.)+[^»§]{1,24}(?:§r)? §8»/.test(l)).map(l => l.split('=')[0]);
+	assert.deepEqual(bare, [], `${lang}: заголовок без глифа`);
+}
