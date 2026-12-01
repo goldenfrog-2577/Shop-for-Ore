@@ -904,7 +904,7 @@ export const commandsList = [
 		role: 'admin'
 	},
 	{
-		command: ('!bot ' + loc_colors.material_iron + '[' + loc_colors.white + 'settings' + loc_colors.material_iron + ']'),
+		command: ('!bot ' + loc_colors.material_iron + '[' + loc_colors.white + 'spawn' + loc_colors.material_iron + '|' + loc_colors.white + 'despawn' + loc_colors.material_iron + '|' + loc_colors.white + 'settings' + loc_colors.material_iron + ']'),
 		description: '%chat.help.bot',
 		role: 'admin'
 	},

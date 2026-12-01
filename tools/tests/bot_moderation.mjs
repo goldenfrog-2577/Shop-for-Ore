@@ -21,4 +21,14 @@ assert.equal(native.length,0,'bot is not kicked natively');assert.equal(jailed.l
 ctx.mod.jail(admin,['Alice','30']);assert.deepEqual(jailed,['Alice']);
 ctx.adm.ban(admin,['Alice']);assert.deepEqual(bans,['Alice']);
 ctx.mod.kick(admin,['Alice']);assert.ok(native.some(c=>c==='kick "Alice"'));
-console.log('PASS: kick/jail/ban refuse the bot with chat.cmd.error.bot; players are still punished.');
+// !bot spawn / despawn / неизвестный аргумент
+{
+	let present=false,removed=0;
+	Object.assign(ctx,{getBot:()=>present?bot:undefined,getBotName:()=>'Bot',spawnBot:async()=>(present=true),removeBot:()=>present?(removed++,present=false,true):false,botMenu(){}});
+	told.length=0;await ctx.adm.bot(admin,['spawn']);assert.ok(present);assert.equal(told.at(-1),'chat.admin.bot.spawned');
+	await ctx.adm.bot(admin,[]);assert.equal(told.at(-1),'chat.admin.bot.error.present');
+	await ctx.adm.bot(admin,['despawn']);assert.equal(removed,1);assert.equal(told.at(-1),'chat.admin.bot.removed');
+	await ctx.adm.bot(admin,['despawn']);assert.equal(told.at(-1),'chat.admin.bot.error.absent');
+	await ctx.adm.bot(admin,['dance']);assert.equal(told.at(-1),'chat.cmd.bot.use');
+}
+console.log('PASS: !bot spawn/despawn; kick/jail/ban refuse the bot with chat.cmd.error.bot; players are still punished.');

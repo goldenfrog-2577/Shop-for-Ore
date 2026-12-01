@@ -7,7 +7,7 @@ import { DEBUG_SCORES, groupProfileTags, profilePosition, profileScores } from '
 import { world } from '@minecraft/server';
 import { run, tell, findPlayer, setChatColor, CHAT_COLORS, colorAllowed, impersonatedRole, hasRole, rawTranslate, emotes, parseTerm, rawTranslateRich, termText, getScore, getRole, loc_colors, locColor } from '../../../utils.js';
 import { botMenu } from '../../../menu/admin/admin_menu.js';
-import { getBot, spawnBot, getBotName } from '../../../system/bot/spawnbot.js';
+import { getBot, spawnBot, getBotName, removeBot } from '../../../system/bot/spawnbot.js';
 import { LEVEL_RANK_RE } from '../../../system/player/ranks.js';
 import { startMythic } from '../../../system/combat/mythic.js';
 import { stopAdminBoosts, markAdminBoost, MAGNET_ADMIN_TAG, BOOST_TIMERS, boostSeconds, boostTimersReady } from '../../../system/economy/boosts.js';
@@ -120,13 +120,23 @@ export const ADMIN_COMMANDS = {
 	},
 
 	async bot(player, args) {
-		// !bot settings — окно управления ботом (как в меню администратора); откроется после закрытия чата
-		if ((args[0] || '').toLowerCase() === 'settings') {
+		// !bot [spawn] — призвать бота к себе; !bot despawn — убрать; !bot settings — окно управления (после закрытия чата)
+		const action = (args[0] || 'spawn').toLowerCase();
+		if (action === 'settings') {
 			tell(player, 'chat.cmd.bot.settings');
 			botMenu(player);
 			return;
 		}
-		// Призвать бота к себе (второй раз — не призывается: бот уже в мире). Управление ботом — в меню администратора
+		if (action === 'despawn') {
+			const name = getBotName();
+			tell(player, removeBot() ? 'chat.admin.bot.removed' : 'chat.admin.bot.error.absent', name);
+			return;
+		}
+		if (action !== 'spawn') {
+			tell(player, 'chat.cmd.bot.use');
+			return;
+		}
+		// Второй раз не призывается: бот уже в мире
 		const bot = getBot();
 		if (bot) {
 			tell(player, 'chat.admin.bot.error.present', bot.name);
