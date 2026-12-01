@@ -142,3 +142,10 @@ for (const lang of ['ru_RU', 'en_US', 'uk_UA', 'es_ES']) {
 	const bare = text.split(/\r?\n/).filter(l => /^chat\.[^=]+=§r (?:§.)+[^»§]{1,24}(?:§r)? §8»/.test(l)).map(l => l.split('=')[0]);
 	assert.deepEqual(bare, [], `${lang}: заголовок без глифа`);
 }
+// Сообщения о смерти (включая новые: булава, обезвоживание, кровать, серный куб) — в стиле карты: «§r<глиф> §c§f<игрок>§r§c …»
+for (const lang of ['ru_RU', 'en_US', 'uk_UA', 'es_ES']) {
+	const text = fs.readFileSync(new URL(`../../resource_packs/main-rp-shop_for_ore/texts/${lang}.lang`, import.meta.url), 'utf8');
+	const deaths = text.split(/\r?\n/).filter(l => /^death\.attack\./.test(l));
+	for (const key of ['maceSmash.player', 'maceSmash.player.item', 'dehydration', 'explosion.by.bed', 'sulfurCube.hot']) assert.ok(deaths.some(l => l.startsWith(`death.attack.${key}=`)), `${lang}: death.attack.${key}`);
+	for (const line of deaths) assert.match(line, /=§r\ue115 §c.*§f%1\$s§r§c/, `${lang}: ${line.split('=')[0]}`);
+}
