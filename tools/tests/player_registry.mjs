@@ -7,7 +7,7 @@ const bp = new URL('../../behavior_packs/main-addon-shop_for_ore/', import.meta.
 const source = file => fs.readFileSync(new URL('scripts/' + file, bp), 'utf8')
 	.replace(/^import .*;\r?\n/gm, '').replace(/^export /gm, '');
 const owner = { name: 'Owner', role: 'owner', tags: ['auth:done'] };
-const online = { name: 'Alice', role: 'player', tags: ['auth:done', 'auth:hash:secret', 'auth:salt:secret', 'password:secret', 'ach:welcome', 'sys:guided', 'sys:wipe:1', 'player', 'player:board', 'unprefixed_tag'] };
+const online = { name: 'Alice', role: 'player', tags: ['auth:done', 'auth:hash:secret', 'auth:salt:secret', 'password:secret', 'ach:welcome', 'sys:guided', 'sys:wipe:1', 'player', 'player:board', 'promo:kapycta', 'unprefixed_tag'] };
 for (const player of [owner, online]) {
 	player.scoreboardIdentity = { id: player === owner ? 1 : 2, displayName: player.name, type: 'Player' };
 	player.location = { x: -4.1, y: 1, z: 0 };
@@ -106,6 +106,9 @@ assert.equal(menu.body.replace(/§./g, ''), '■ sys:guided\n■ sys:wipe:1');
 click('back');
 click('.tag.player');
 assert.equal(menu.body.replace(/§./g, ''), '■ player\n■ player:board');
+click('back');
+click('.tag.promo');
+assert.equal(menu.body.replace(/§./g, ''), '■ promo:kapycta');
 click('back');
 click('.tag.other');
 assert.equal(menu.body.replace(/§./g, ''), '■ unprefixed_tag');

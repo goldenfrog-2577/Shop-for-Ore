@@ -245,7 +245,7 @@ export function orderedPlayers(viewer, players = [...world.getPlayers()], random
 const REGISTRY_PAGE_SIZE = 12;
 const PROFILE_TAG_TITLES = {
 	ach: 'achievement', auth: 'auth', boss: 'boss', cosmetic: 'cosmetic', fx: 'fx', music: 'music',
-	player: 'player', rank: 'rank', role: 'role', stat: 'stat', sys: 'system', '': 'other'
+	player: 'player', promo: 'promo', rank: 'rank', role: 'role', stat: 'stat', sys: 'system', '': 'other'
 };
 const profileValue = value => value === undefined ? (loc_colors.dark_gray + '—') : loc_colors.yellow + value;
 const registryTitle = '%admin.players.registry.title';
