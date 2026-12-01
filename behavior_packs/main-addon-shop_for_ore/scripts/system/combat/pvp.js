@@ -139,3 +139,24 @@ world.afterEvents.entityHurt.subscribe((e) => {
 });
 
 world.afterEvents.playerLeave.subscribe((e) => lastCombat.delete(e.playerName));
+
+/** В руке предмет с «Заговором огня». */
+export function holdsFireAspect(player) {
+	try {
+		const item = player.getComponent('inventory').container.getItem(player.selectedSlotIndex);
+		return item?.getComponent('minecraft:enchantable')?.hasEnchantment('fire_aspect') === true;
+	} catch {
+		return false;
+	}
+}
+
+// «Заговор огня» работает только на PvP-арене: вне её цель (игрок или моб) тушится на следующем тике,
+// до первого урона от горения. Поджог ставит сама игра, отменить удар нельзя — только погасить.
+world.afterEvents.entityHurt.subscribe((e) => {
+	const hurt = e.hurtEntity, attacker = e.damageSource.damagingEntity;
+	if (!hurt || attacker?.typeId !== 'minecraft:player' || e.damageSource.cause !== 'entityAttack') return;
+	if (attacker.hasTag('player:pvp') || !holdsFireAspect(attacker)) return;
+	system.run(() => {
+		try { if (hurt.isValid) hurt.extinguishFire(false); } catch { }
+	});
+});

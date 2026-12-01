@@ -38,3 +38,28 @@ assert.equal(health.currentValue, 8);
 hit('entityAttack');
 assert.deepEqual(flags, ['reach']);
 assert.equal(health.currentValue, 12, 'rollback honors the actual maximum health');
+
+// «Заговор огня» вне PvP-арены: цель тушится на следующем тике; на арене и без чар — не трогаем
+{
+	const hurtListeners = [], queued = [];
+	const pvpSource = fs.readFileSync(new URL('../combat/pvp.js', directory), 'utf8').replace(/^import .*;\r?\n/gm, '').replace(/^export /gm, '');
+	vm.runInNewContext(pvpSource, withColors({
+		world: { beforeEvents: { itemUse: { subscribe() {} } }, afterEvents: {
+			entityHurt: { subscribe: fn => hurtListeners.push(fn) }, playerLeave: { subscribe() {} } } },
+		system: { run: fn => queued.push(fn), runInterval() {} }, run() {}, tell() {}
+	}));
+	const sword = enchants => ({ getComponent: () => ({ hasEnchantment: id => enchants.includes(id) }) });
+	const player = (tags, item) => ({ typeId: 'minecraft:player', hasTag: t => tags.includes(t), selectedSlotIndex: 0,
+		getComponent: () => ({ container: { getItem: () => item } }) });
+	const target = () => ({ isValid: true, burning: true, extinguishFire() { this.burning = false; return true; } });
+	const strike = (attacker, cause = 'entityAttack') => {
+		const hurt = target();
+		for (const fn of hurtListeners) fn({ hurtEntity: hurt, damageSource: { cause, damagingEntity: attacker } });
+		while (queued.length) queued.shift()();
+		return hurt.burning;
+	};
+	assert.equal(strike(player([], sword(['fire_aspect']))), false, 'outside the arena fire is extinguished');
+	assert.equal(strike(player(['player:pvp'], sword(['fire_aspect']))), true, 'arena keeps fire aspect');
+	assert.equal(strike(player([], sword(['sharpness']))), true);
+	assert.equal(strike(player([], sword(['fire_aspect'])), 'projectile'), true, 'only melee hits');
+}
